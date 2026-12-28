@@ -622,8 +622,18 @@ body.bw-active #top-right,body.bw-active #minimap-hud{display:none !important;}
 .bw-btn.amber{background:#78350f;border-color:#f59e0b;color:#fef3c7;}
 .bw-btn.purple{background:#3b0764;border-color:#a855f7;color:#f3e8ff;}
 .bw-btn.on{box-shadow:0 0 0 2px #facc15;border-color:#fff;}
-.bw-btn.locked{opacity:.52;cursor:not-allowed;filter:grayscale(.35);}
-#bw-lobby-bar{display:none;position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:25;background:rgba(10,14,22,.94);border:2px solid #eab308;border-radius:4px;padding:7px 12px;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 250px);box-shadow:0 10px 28px rgba(0,0,0,.65);pointer-events:auto;}
+.bw-btn.locked{opacity:.48;cursor:not-allowed;filter:grayscale(.45);}
+.bw-btn.inrange{box-shadow:0 0 0 1px rgba(74,222,128,.65);}
+#bw-map-votes{display:flex;align-items:center;gap:4px;flex-wrap:wrap;width:100%;justify-content:center;padding-top:5px;border-top:1px solid rgba(148,163,184,.25);margin-top:2px;}
+.bw-mv-lbl{font-size:10.5px;font-weight:900;color:#fde68a;margin-right:2px;white-space:nowrap;}
+.bw-mpick{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:3px;background:#0f172a;border:1px solid #475569;color:#e2e8f0;font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap;transition:border-color .12s,background .12s;}
+.bw-mpick:hover{background:#1e293b;border-color:#94a3b8;}
+.bw-mpick.voted{border-color:#38bdf8;background:#0c4a6e;color:#f0f9ff;}
+.bw-mpick.lead{box-shadow:0 0 0 1px #facc15;}
+.bw-mpick .bw-vcnt{background:rgba(15,23,42,.8);color:#fde047;border-radius:2px;padding:0 4px;font-size:9.5px;font-family:monospace;font-weight:900;}
+.bw-range-hint{margin-top:4px;font-size:10px;font-weight:700;color:#94a3b8;text-align:center;line-height:1.25;}
+.bw-range-hint.ok{color:#4ade80;}
+#bw-lobby-bar{display:none;position:fixed;top:52px;left:12px;right:238px;margin:0 auto;z-index:25;background:rgba(10,14,22,.94);border:2px solid #eab308;border-radius:4px;padding:7px 10px;gap:5px;align-items:center;flex-wrap:wrap;justify-content:center;width:fit-content;max-width:calc(100vw - 252px);box-shadow:0 10px 28px rgba(0,0,0,.65);pointer-events:auto;}
 #bw-lobby-bar.show{display:flex;}
 .bw-lcnt{padding:3px 8px;border-radius:3px;background:#1e293b;border:1px solid #475569;font-size:11px;font-weight:900;color:#fde68a;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0;}
 .bw-lcnt.ok{background:#052e16;border-color:#22c55e;color:#86efac;}
@@ -680,7 +690,7 @@ body.bw-respawning #btn-sp-exit{display:none !important;}
 <div id="cursor-item"><canvas width="48" height="48"></canvas><span></span></div><div id="slot-tooltip"></div><div id="bak-modal" class="modal"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><h3 style="margin:0;color:#7dd3fc;">💾 自動バックアップ &amp; 復元</h3><button type="button" class="btn-sec" id="btn-bak-close">閉じる</button></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11px;color:#94a3b8;"><span id="bak-stat">IndexedDB 大容量保全稼働中</span><button type="button" class="btn-primary" id="btn-bak-now" style="width:auto;padding:5px 10px;font-size:11px;margin-left:auto;">＋ 今すぐ保存</button></div><div id="bak-list"></div></div></div><div id="mob-drag-ghost"><canvas width="48" height="48"></canvas><span></span></div>
 <div id="duel-req"><span id="duel-req-txt" style="font-size:13px;font-weight:700;">⚔️ デュエル要請</span><button class="btn-primary" id="btn-duel-acc" style="width:auto;padding:6px 12px;background:#22c55e;color:#052e16;">受ける (Y)</button><button class="btn-danger" id="btn-duel-dec" style="padding:6px 12px;">断る (N)</button></div>
 <div id="duel-hud"><div class="duel-bars"><span style="color:#38bdf8;">YOU</span><div class="dbar"><div id="duel-hp-me" style="background:#38bdf8;width:100%;"></div></div><span style="color:#ef4444;">VS</span><div class="dbar"><div id="duel-hp-op" style="background:#ef4444;width:100%;"></div></div><span id="duel-op-lbl" style="color:#fca5a5;">OP</span></div></div>
-<div id="duel-banner"></div><div id="hc-death-modal"><div class="hc-card"><h2 class="hc-title">YOU DIED</h2><div class="hc-sub" id="hc-death-cause">ハードコアモード — ワールドが終了しました</div><div class="hc-stats"><div>生存日数<b id="hc-st-day">1</b></div><div>レベル<b id="hc-st-lv">0</b></div><div>破壊/討伐<b id="hc-st-kills">0</b></div></div><div class="hc-btns"><button type="button" class="btn-sec" id="btn-hc-spec" style="border-color:#38bdf8;color:#bae6fd;font-weight:800;">👁 ワールドを観戦する</button><button type="button" class="btn-primary" id="btn-hc-title">タイトル画面へ戻る</button><button type="button" class="btn-danger" id="btn-hc-del">ワールドを削除</button></div></div></div><div id="bw-lobby-bar"><span style="font-size:11.5px;font-weight:900;color:#fde047;">⚔ 待機ロビー</span><span class="bw-lcnt" id="bw-lobby-cnt">参加 1/2人</span><button type="button" class="bw-tpick" data-bwt="red" style="background:#b91c1c;">赤</button><button type="button" class="bw-tpick" data-bwt="blue" style="background:#1d4ed8;">青</button><button type="button" class="bw-tpick" data-bwt="green" style="background:#15803d;">緑</button><button type="button" class="bw-tpick" data-bwt="yellow" style="background:#a16207;">黄</button><span class="bw-bot-ctrl" aria-label="ボット設定">🤖 ボット <button type="button" class="bw-bstep" id="btn-bw-bot-sub" aria-label="ボットを減らす">−</button><b id="bw-bot-cnt" style="min-width:12px;text-align:center;">0</b><button type="button" class="bw-bstep" id="btn-bw-bot-add" aria-label="ボットを増やす">＋</button><select id="bw-bot-lv" aria-label="ボット強さ"><option value="easy">初級</option><option value="normal" selected>普通</option><option value="hard">上級</option></select></span><button type="button" class="bw-btn amber" id="btn-bw-afk">💤 AFK</button><button type="button" class="bw-btn purple" id="btn-bw-spec">👁 観戦</button><button type="button" class="bw-btn gold locked" id="btn-bw-start">試合開始 (2人〜)</button></div><div id="bw-hud"><div class="bw-hdr"><span>BED WARS</span><span class="bw-tm" id="bw-timer">00:00</span></div><div id="bw-teams-list"></div><div id="bw-roster" class="bw-roster"></div><div class="bw-cur-row"><span id="bw-c-iron" style="color:#e2e8f0;">鉄 0</span><span id="bw-c-gold" style="color:#facc15;">金 0</span><span id="bw-c-dia" style="color:#38bdf8;">D 0</span><span id="bw-c-em" style="color:#4ade80;">E 0</span></div><div class="bw-act-row"><button type="button" class="bw-btn cyan" id="btn-bw-shop">🛒 ショップ(B)</button><button type="button" class="bw-btn gold" id="btn-bw-upg">⬆ 強化(U)</button></div><div class="bw-act-row" style="margin-top:4px;"><button type="button" class="bw-btn amber" id="btn-bw-hud-afk">💤 AFK</button><button type="button" class="bw-btn purple" id="btn-bw-hud-spec">👁 観戦</button></div></div><div id="bw-banner"></div><div id="bw-respawn-ov"><div class="r-t">倒れた！ 観戦モード中</div><div class="r-c" id="bw-respawn-cnt">5秒後にリスポーン...</div><div class="r-s">WASD / Space / C で自由に空から観戦できます</div></div><div id="bw-shop-modal"><div class="bw-shop-card"><div class="bw-shop-top"><h3>ベッドウォーズ</h3><div class="bw-shop-tabs"><button type="button" class="bw-stab on" id="btn-bw-tab-item">アイテムショップ</button><button type="button" class="bw-stab" id="btn-bw-tab-upg">チーム強化</button></div><div class="bw-shop-bal" id="bw-shop-bal"></div><button type="button" class="bw-btn" id="btn-bw-shop-cls" style="margin-left:8px;">✕</button></div><div class="bw-shop-body" id="bw-shop-body"></div></div></div><div id="bw-win-modal"><div class="bw-win-card"><div id="bw-win-title" style="font-size:28px;font-weight:900;color:#fde047;margin-bottom:6px;">勝利！</div><div id="bw-win-sub" style="font-size:13px;color:#e2e8f0;margin-bottom:14px;"></div><div class="hc-stats" style="background:#1e293b;border-color:#475569;"><div>ベッド破壊<b id="bw-ws-beds">0</b></div><div>キル数<b id="bw-ws-kills">0</b></div><div>デス数<b id="bw-ws-deaths">0</b></div></div><div class="row2"><button type="button" class="btn-primary" id="btn-bw-rematch">再戦する</button><button type="button" class="btn-sec" id="btn-bw-wintitle">タイトルへ</button></div></div></div><div id="boss-hud"><div id="boss-nm">RUIN COLOSSUS — 廃墟の守護巨像</div><div id="boss-bar-bg"><div id="boss-bar-fl"></div></div><div id="boss-parts"><span class="bp-chip" id="bp-armL">左腕</span><span class="bp-chip" id="bp-armR">右腕</span><span class="bp-chip" id="bp-head">王冠</span><span class="bp-chip" id="bp-core">核 100%</span></div></div><div class="cs-bar t"></div><div class="cs-bar b"></div><div id="ice-tint"></div><div id="ice-flash"></div><div id="ice-splash"><div class="bt">FROZEN METEOR</div><div class="bs">氷の隕石落着 — 氷のバイオーム誕生</div></div><div id="boss-splash"><div class="bt">RUIN COLOSSUS</div><div class="bs">廃墟の守護巨像</div></div><div id="boss-bw">⛔ 紅蓮の結界によりバイオーム外へ脱出不可</div><div id="ib-hud"><div id="ib-top-row"><span id="ib-nm">FROST PHANTOM — 氷影の幻帝</span><span id="ib-atk-tag"></span></div><div id="ib-bar-bg"><div id="ib-bar-gh"></div><div id="ib-bar-fl"></div><div id="ib-bar-segs"></div></div><div id="ib-chips"><span class="ib-chip" id="ib-ph-chip">第1形態</span><span class="ib-chip" id="ib-hp-chip">100%</span><span class="ib-chip" id="ib-cl-chip">分身 0体</span><span class="ib-chip gold" id="ib-hint-chip">金核＝本体</span></div></div><div id="ib-splash"><div class="bt">FROST PHANTOM</div><div class="bs">氷影の幻帝 — 絶対零度の覇王</div></div><div id="boss-bind-ov"></div><div id="ch-hud"></div><div id="boss-bind-hud"><div id="bb-txt">⛓ 紅蓮の鎖で拘束中！</div><div id="bb-bar"><div id="bb-fl"></div></div><div id="bb-sub">Space / 左クリック 連打で破壊！</div></div><div id="ship-hud"><span id="sh-lbl" style="color:#fde047;">🚢 大型船</span><button type="button" id="sh-l">↺ 左</button><button type="button" id="sh-f">▲ 前進</button><button type="button" id="sh-b">▼ 後退</button><button type="button" id="sh-r">↻ 右</button><button type="button" id="sh-a">⏩ 自動</button><button type="button" id="sh-s">■ 停泊</button><button type="button" id="sh-x">✕</button></div><div id="pk-hud"><div class="pk-r"><span id="pk-tm">00:00.00</span><span id="pk-dist">0/500m</span><span id="pk-cp">CP 0/9</span><span id="pk-sp"></span></div><div id="pk-bar"><div id="pk-fill"></div><div id="pk-dots"></div></div><div class="pk-btns"><span id="pk-zone">スタート広場</span><span id="pk-pb" style="color:#94a3b8;margin-left:auto;"></span><button type="button" class="pk-b" id="btn-pk-cp">↻CP</button><button type="button" class="pk-b" id="btn-pk-rst">🏁開始</button><button type="button" class="pk-b" id="btn-pk-top">🏆順位</button></div></div><div id="pk-board"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><strong style="color:#fde047;">🏆 500m ランキング</strong><button type="button" class="pk-b" id="btn-pk-race" style="background:#0284c7;">▶ 一斉スタート</button></div><div id="pk-blist"></div><div style="margin-top:6px;font-size:10px;color:#94a3b8;">R: チェックポイント復帰 / 落ちても即復帰</div></div>
+<div id="duel-banner"></div><div id="hc-death-modal"><div class="hc-card"><h2 class="hc-title">YOU DIED</h2><div class="hc-sub" id="hc-death-cause">ハードコアモード — ワールドが終了しました</div><div class="hc-stats"><div>生存日数<b id="hc-st-day">1</b></div><div>レベル<b id="hc-st-lv">0</b></div><div>破壊/討伐<b id="hc-st-kills">0</b></div></div><div class="hc-btns"><button type="button" class="btn-sec" id="btn-hc-spec" style="border-color:#38bdf8;color:#bae6fd;font-weight:800;">👁 ワールドを観戦する</button><button type="button" class="btn-primary" id="btn-hc-title">タイトル画面へ戻る</button><button type="button" class="btn-danger" id="btn-hc-del">ワールドを削除</button></div></div></div><div id="bw-lobby-bar"><span style="font-size:11.5px;font-weight:900;color:#fde047;">⚔ 待機ロビー</span><span class="bw-lcnt" id="bw-lobby-cnt">参加 1/2人</span><button type="button" class="bw-tpick" data-bwt="red" style="background:#b91c1c;">赤</button><button type="button" class="bw-tpick" data-bwt="blue" style="background:#1d4ed8;">青</button><button type="button" class="bw-tpick" data-bwt="green" style="background:#15803d;">緑</button><button type="button" class="bw-tpick" data-bwt="yellow" style="background:#a16207;">黄</button><span class="bw-bot-ctrl" aria-label="ボット設定">🤖 ボット <button type="button" class="bw-bstep" id="btn-bw-bot-sub" aria-label="ボットを減らす">−</button><b id="bw-bot-cnt" style="min-width:12px;text-align:center;">0</b><button type="button" class="bw-bstep" id="btn-bw-bot-add" aria-label="ボットを増やす">＋</button><select id="bw-bot-lv" aria-label="ボット強さ"><option value="easy">初級</option><option value="normal" selected>普通</option><option value="hard">上級</option></select></span><button type="button" class="bw-btn amber" id="btn-bw-afk">💤 AFK</button><button type="button" class="bw-btn purple" id="btn-bw-spec">👁 観戦</button><button type="button" class="bw-btn gold locked" id="btn-bw-start">試合開始 (2人〜)</button><div id="bw-map-votes"></div></div><div id="bw-hud"><div class="bw-hdr"><span>BED WARS</span><span class="bw-tm" id="bw-timer">00:00</span></div><div id="bw-teams-list"></div><div id="bw-roster" class="bw-roster"></div><div class="bw-cur-row"><span id="bw-c-iron" style="color:#e2e8f0;">鉄 0</span><span id="bw-c-gold" style="color:#facc15;">金 0</span><span id="bw-c-dia" style="color:#38bdf8;">D 0</span><span id="bw-c-em" style="color:#4ade80;">E 0</span></div><div class="bw-act-row"><button type="button" class="bw-btn cyan locked" id="btn-bw-shop">🛒 ショップ(B)</button><button type="button" class="bw-btn gold locked" id="btn-bw-upg">⬆ 強化(U)</button></div><div class="bw-range-hint" id="bw-range-hint">台の近くでショップ/強化</div><div class="bw-act-row" style="margin-top:4px;"><button type="button" class="bw-btn amber" id="btn-bw-hud-afk">💤 AFK</button><button type="button" class="bw-btn purple" id="btn-bw-hud-spec">👁 観戦</button></div></div><div id="bw-banner"></div><div id="bw-respawn-ov"><div class="r-t">倒れた！ 観戦モード中</div><div class="r-c" id="bw-respawn-cnt">5秒後にリスポーン...</div><div class="r-s">WASD / Space / C で自由に空から観戦できます</div></div><div id="bw-shop-modal"><div class="bw-shop-card"><div class="bw-shop-top"><h3>ベッドウォーズ</h3><div class="bw-shop-tabs"><button type="button" class="bw-stab on" id="btn-bw-tab-item">アイテムショップ</button><button type="button" class="bw-stab" id="btn-bw-tab-upg">チーム強化</button></div><div class="bw-shop-bal" id="bw-shop-bal"></div><button type="button" class="bw-btn" id="btn-bw-shop-cls" style="margin-left:8px;">✕</button></div><div class="bw-shop-body" id="bw-shop-body"></div></div></div><div id="bw-win-modal"><div class="bw-win-card"><div id="bw-win-title" style="font-size:28px;font-weight:900;color:#fde047;margin-bottom:6px;">勝利！</div><div id="bw-win-sub" style="font-size:13px;color:#e2e8f0;margin-bottom:14px;"></div><div class="hc-stats" style="background:#1e293b;border-color:#475569;"><div>ベッド破壊<b id="bw-ws-beds">0</b></div><div>キル数<b id="bw-ws-kills">0</b></div><div>デス数<b id="bw-ws-deaths">0</b></div></div><div class="row2"><button type="button" class="btn-primary" id="btn-bw-rematch">再戦する</button><button type="button" class="btn-sec" id="btn-bw-wintitle">タイトルへ</button></div></div></div><div id="boss-hud"><div id="boss-nm">RUIN COLOSSUS — 廃墟の守護巨像</div><div id="boss-bar-bg"><div id="boss-bar-fl"></div></div><div id="boss-parts"><span class="bp-chip" id="bp-armL">左腕</span><span class="bp-chip" id="bp-armR">右腕</span><span class="bp-chip" id="bp-head">王冠</span><span class="bp-chip" id="bp-core">核 100%</span></div></div><div class="cs-bar t"></div><div class="cs-bar b"></div><div id="ice-tint"></div><div id="ice-flash"></div><div id="ice-splash"><div class="bt">FROZEN METEOR</div><div class="bs">氷の隕石落着 — 氷のバイオーム誕生</div></div><div id="boss-splash"><div class="bt">RUIN COLOSSUS</div><div class="bs">廃墟の守護巨像</div></div><div id="boss-bw">⛔ 紅蓮の結界によりバイオーム外へ脱出不可</div><div id="ib-hud"><div id="ib-top-row"><span id="ib-nm">FROST PHANTOM — 氷影の幻帝</span><span id="ib-atk-tag"></span></div><div id="ib-bar-bg"><div id="ib-bar-gh"></div><div id="ib-bar-fl"></div><div id="ib-bar-segs"></div></div><div id="ib-chips"><span class="ib-chip" id="ib-ph-chip">第1形態</span><span class="ib-chip" id="ib-hp-chip">100%</span><span class="ib-chip" id="ib-cl-chip">分身 0体</span><span class="ib-chip gold" id="ib-hint-chip">金核＝本体</span></div></div><div id="ib-splash"><div class="bt">FROST PHANTOM</div><div class="bs">氷影の幻帝 — 絶対零度の覇王</div></div><div id="boss-bind-ov"></div><div id="ch-hud"></div><div id="boss-bind-hud"><div id="bb-txt">⛓ 紅蓮の鎖で拘束中！</div><div id="bb-bar"><div id="bb-fl"></div></div><div id="bb-sub">Space / 左クリック 連打で破壊！</div></div><div id="ship-hud"><span id="sh-lbl" style="color:#fde047;">🚢 大型船</span><button type="button" id="sh-l">↺ 左</button><button type="button" id="sh-f">▲ 前進</button><button type="button" id="sh-b">▼ 後退</button><button type="button" id="sh-r">↻ 右</button><button type="button" id="sh-a">⏩ 自動</button><button type="button" id="sh-s">■ 停泊</button><button type="button" id="sh-x">✕</button></div><div id="pk-hud"><div class="pk-r"><span id="pk-tm">00:00.00</span><span id="pk-dist">0/500m</span><span id="pk-cp">CP 0/9</span><span id="pk-sp"></span></div><div id="pk-bar"><div id="pk-fill"></div><div id="pk-dots"></div></div><div class="pk-btns"><span id="pk-zone">スタート広場</span><span id="pk-pb" style="color:#94a3b8;margin-left:auto;"></span><button type="button" class="pk-b" id="btn-pk-cp">↻CP</button><button type="button" class="pk-b" id="btn-pk-rst">🏁開始</button><button type="button" class="pk-b" id="btn-pk-top">🏆順位</button></div></div><div id="pk-board"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><strong style="color:#fde047;">🏆 500m ランキング</strong><button type="button" class="pk-b" id="btn-pk-race" style="background:#0284c7;">▶ 一斉スタート</button></div><div id="pk-blist"></div><div style="margin-top:6px;font-size:10px;color:#94a3b8;">R: チェックポイント復帰 / 落ちても即復帰</div></div>
 
 
 <div id="chat-backdrop"></div><div id="chat-wrap"><div id="chat-log"></div><div id="chat-input-row"><input type="text" id="chat-input" maxlength="160" autocomplete="off" autocapitalize="off" enterkeyhint="send" placeholder="メッセージ / /help" /><button type="button" id="btn-chat-send" title="送信 (Enter)">↵</button><button type="button" id="btn-chat-close" title="閉じる (Esc)">✕</button></div></div>
@@ -1290,7 +1300,7 @@ class NoiseEngine{
   hash3D(x,y,z){let h=(Math.imul(x,374761393)+Math.imul(y,1442695041)+Math.imul(z,668265263)+this.seed)>>>0;h=Math.imul(h^(h>>>13),1274126177)>>>0;return(h^(h>>>16))>>>0;}
 }
 
-const B={AIR:0,ANCIENT_DEBRIS:480,NETHERITE_BLOCK:481,CRYING_OBSIDIAN:482,GILDED_BLACKSTONE:483,BLACKSTONE:484,SOUL_FIRE:485,NETHER_GOLD_ORE:486,RESPAWN_ANCHOR:487,NETHER_SPROUT:488,CRIMSON_ROOTS:489,NETHERITE_SCRAP:490,NETHERITE_INGOT:491,NETHERITE_SWORD:492,NETHERITE_PICK:493,NETHER_EYE:494,TRIPLE_BOW:506,EXPLOSIVE_BOW:507,HOMING_BOW:508,FROST_BOW:509,STORM_BOW:510,RUBY_ORE:511,RUBY_BLOCK:512,RUIN_STONE:513,RUIN_ALTAR:514,RUBY:515,RUBY_SWORD:516,RUBY_PICK:517,RUBY_SHARD:518,COLOSSUS_HAMMER:519,RUBY_CROWN:520,GLACIAL_STONE:521,PERMAFROST:522,CRYO_ORE:523,CRYO_LAMP:524,FROST_LOG:525,FROST_LEAVES:526,CRYO_CRYSTAL:527,FROST_PLANKS:528,CRYO_SWORD:529,CRYO_PICK:530,CRYO_STAFF:531,FROST_AMULET:532,FROST_SIGIL:533,MIRAGE_BLADE:534,CRYO_HEART:535,ALTAR_COMPASS:536,NETHER_AMETHYST:537,CINDER_ORE:538,CHAR_BASALT:539,EMBER_LANTERN:540,ASH_STONE:541,ASH_CRYSTAL:542,CINDER_INGOT:543,INFERNO_GREATSWORD:544,VOID_SCYTHE:545,SOLAR_STAFF:546,EMBER_CHARM:547,NETHER_STAR_SHARD:548,XMAS_LEAVES:549,GIFT_RED:550,GIFT_GREEN:551,XMAS_ORB:552,CANDY_CANE:553,GINGERBREAD:554,HOT_COCOA:555,SANTA_STAFF:556,XMAS_TREE_KIT:557,SNOW_LANTERN:558,XMAS_STAR:559,WORLD_MAP:560,COMPARATOR:561,COPPER_CHAKRAM:501,IRON_CHAKRAM:502,DIAMOND_CHAKRAM:503,EMERALD_CHAKRAM:504,AMETHYST_CHAKRAM:505,ENCHANT_TABLE:495,LAPIS_ORE:496,LAPIS_BLOCK:497,LAPIS_LAZULI:498,XP_BOTTLE:499,ENCHANT_BOOK:500,WOOD_CHAIR:440,HINOKI_CHAIR:441,DARK_CHAIR:442,STOOL:443,DINING_BENCH:444,SOFA_RED:445,SOFA_BLUE:446,SOFA_GREEN:447,SOFA_CREAM:448,SOFA_DARK:449,ZABUTON_RED:450,ZABUTON_BLUE:451,ZABUTON_GREEN:452,ZABUTON_GOLD:453,ZABUTON_PINK:454,THRONE:455,TOILET:456,BATHTUB:457,CHABUDAI:458,KOTATSU:459,WOOD_TABLE:460,GLASS_TABLE:461,DESK:462,TV_STAND:463,DESK_LAMP:464,TANSU:465,KITCHEN_SINK:466,FRIDGE:467,PIANO:468,PARK_BENCH:469,TATAMI:360,TATAMI_RIMLESS:361,TATAMI_MAT:362,TATAMI_OLD:363,FUSUMA_WHITE_B:364,FUSUMA_WHITE_T:365,FUSUMA_ART_B:366,FUSUMA_ART_T:367,FUSUMA_SAKURA_B:368,FUSUMA_SAKURA_T:369,SHOJI_B:370,SHOJI_T:371,YUKIMI_B:372,YUKIMI_T:373,KOUSHI_B:374,KOUSHI_T:375,SHIKKUI:376,SHIKKUI_BASE:377,TSUCHIKABE:378,KAWARA_BLACK:379,KAWARA_BLUE:380,KAWARA_RED:381,BAMBOO_BLOCK:382,BAMBOO_FENCE:383,HINOKI_PLANKS:384,YAKISUGI:385,ICHIMATSU:386,ASANOHA_LAMP:387,ANDON:388,ISHIDOUROU:389,MIKAGE_STONE:390,TOBIISHI:391,IRORI:392,GLASS_WHITE:393,GLASS_RED:394,GLASS_ORANGE:395,GLASS_YELLOW:396,GLASS_LIME:397,GLASS_GREEN:398,GLASS_CYAN:399,GLASS_BLUE:400,GLASS_PURPLE:401,GLASS_PINK:402,GLASS_BROWN:403,GLASS_BLACK:404,CONC_WHITE:405,CONC_GRAY:406,CONC_BLACK:407,CONC_RED:408,CONC_BLUE:409,CONC_CYAN:410,CONC_YELLOW:411,CONC_GREEN:412,CONC_PINK:413,MARBLE:414,MARBLE_BLACK:415,CEILING_LIGHT:416,WHITE_BRICKS:417,DARK_BRICKS:418,WHITE_TILE:419,CHECK_RED:420,CHECK_BLUE:421,CARPET_BLUE:422,CARPET_GREEN:423,CARPET_YELLOW:424,CARPET_PURPLE:425,CARPET_BLACK:426,CHERRY_SLAB:427,HINOKI_SLAB:428,KAWARA_SLAB:429,HINOKI_FENCE:430,IRON_BARS:431,STAINED_ART:432,DUEL_SCROLL:283,LASSO:274,GRASS:1,DIRT:2,STONE:3,COBBLE:4,SAND:5,SANDSTONE:6,SPRUCE_FENCE:232,SPRUCE_GATE:233,SPRUCE_TRAPDOOR:234,SPRUCE_PLATE:235,SPRUCE_BUTTON:236,BIRCH_FENCE:237,BIRCH_GATE:238,BIRCH_TRAPDOOR:239,BIRCH_PLATE:240,CHERRY_FENCE:241,CHERRY_GATE:242,CHERRY_TRAPDOOR:243,CHERRY_PLATE:244,CHERRY_BUTTON:245,PRISMARINE:246,SEA_LANTERN:247,KELP:248,SEAGRASS:249,CORAL_PINK:250,CORAL_BLUE:251,CORAL_GOLD:252,SPONGE:253,DARK_PRISMARINE:254,COOKING_STATION:255,SPRUCE_DOOR_BOTTOM:224,SPRUCE_DOOR_TOP:225,BIRCH_DOOR_BOTTOM:226,BIRCH_DOOR_TOP:227,CHERRY_LOG:228,CHERRY_PLANKS:229,CHERRY_DOOR_BOTTOM:230,CHERRY_DOOR_TOP:231,OAK_LOG:7,OAK_PLANKS:8,OAK_LEAVES:9,BRICKS:10,GLASS:11,SNOW:12,ICE:13,COAL_ORE:14,IRON_ORE:15,GOLD_ORE:16,DIAMOND_ORE:17,GLOWSTONE:18,OBSIDIAN:19,LAVA:20,WATER:21,TALL_GRASS:22,POPPY:23,DANDELION:24,CACTUS:25,SPRUCE_LEAVES:26,TORCH:27,TORCH_PX:28,TORCH_NX:29,TORCH_PZ:30,TORCH_NZ:31,BEDROCK:32,GOLD_BLOCK:33,DIAMOND_BLOCK:34,CRAFTING_TABLE:35,FURNACE:36,CHEST:37,STONE_BRICKS:38,WOOL:39,OAK_SLAB:40,COBBLE_SLAB:41,STONE_SLAB:42,BRICK_SLAB:43,SANDSTONE_SLAB:44,OAK_STAIRS:45,COBBLE_STAIRS:46,STONE_STAIRS:47,BRICK_STAIRS:48,SANDSTONE_STAIRS:49,OAK_FENCE:50,OAK_DOOR_BOTTOM:51,OAK_DOOR_TOP:52,LADDER:53,BED_FOOT:54,BED_HEAD:55,FARMLAND:56,WHEAT:57,OAK_SAPLING:58,IRON_BLOCK:59,LANTERN:60,REDSTONE_ORE:61,REDSTONE_WIRE:62,REDSTONE_BLOCK:63,REDSTONE_TORCH:64,LEVER:65,STONE_BUTTON:66,OAK_BUTTON:67,PRESSURE_PLATE:68,REPEATER:69,REDSTONE_LAMP:70,TNT:71,PISTON:72,STICKY_PISTON:73,PISTON_HEAD:74,DISPENSER:75,DROPPER:76,OBSERVER:77,GRAVEL:78,CLAY:79,SPRUCE_LOG:80,SPRUCE_PLANKS:81,BIRCH_LOG:82,BIRCH_PLANKS:83,BIRCH_LEAVES:84,MOSSY_COBBLE:85,SMOOTH_STONE:86,DEEPSLATE:87,BOOKSHELF:88,MELON:89,PUMPKIN:90,JACK_O_LANTERN:91,HAY_BLOCK:92,MAGMA_BLOCK:93,SLIME_BLOCK:94,EMERALD_ORE:95,EMERALD_BLOCK:96,COPPER_ORE:97,COPPER_BLOCK:98,FIRE:99,STICK:100,COAL:101,IRON_INGOT:102,GOLD_INGOT:103,DIAMOND:104,WHEAT_SEEDS:105,WHEAT_ITEM:106,BONE:107,BONE_MEAL:108,STRING:109,FEATHER:110,LEATHER:111,GUNPOWDER:112,ARROW:113,FLINT:114,APPLE:120,BREAD:121,GOLDEN_APPLE:122,RAW_PORK:123,COOKED_PORK:124,RAW_BEEF:125,STEAK:126,RAW_MUTTON:127,COOKED_MUTTON:128,RAW_CHICKEN:129,COOKED_CHICKEN:130,ROTTEN_FLESH:131,SLIME_BALL:132,WOOD_PICK:140,STONE_PICK:141,IRON_PICK:142,GOLD_PICK:143,DIAMOND_PICK:144,WOOD_AXE:145,STONE_AXE:146,IRON_AXE:147,GOLD_AXE:148,DIAMOND_AXE:149,WOOD_SHOVEL:150,STONE_SHOVEL:151,IRON_SHOVEL:152,GOLD_SHOVEL:153,DIAMOND_SHOVEL:154,WOOD_HOE:155,STONE_HOE:156,IRON_HOE:157,GOLD_HOE:158,DIAMOND_HOE:159,WOOD_SWORD:160,STONE_SWORD:161,IRON_SWORD:162,GOLD_SWORD:163,DIAMOND_SWORD:164,BOW:165,WOOD_THROW_PICK:303,STONE_THROW_PICK:304,IRON_THROW_PICK:305,GOLD_THROW_PICK:306,DIAMOND_THROW_PICK:307,OAK_BOAT:308,SPRUCE_BOAT:309,BIRCH_BOAT:310,CHERRY_BOAT:311,CRIMSON_BOAT:312,WARPED_BOAT:313,PRISMARINE_SHARD:314,PRISMARINE_CRYSTAL:315,SHARK_TOOTH:316,HEART_OF_SEA:317,TRIDENT:318,CORAL_SPEAR:319,SHARK_BLADE:320,ABYSS_TRIDENT:321,CONDUIT_CHARM:322,SWIM_FINS:323,ABYSS_FINS:324,RICE_SEED:325,RICE_GRAIN:326,CARROT:327,ONION:328,POTATO:329,TOMATO:330,CORN:331,COOKING_POT:332,SKILLET:333,CUTTING_BOARD:334,COOKED_RICE:335,ONIGIRI:336,SUSHI_PLATTER:337,POTATO_SALAD:338,GARDEN_SALAD:339,CURRY_RICE:340,CREAM_STEW:341,TOMATO_SOUP:342,MISO_SOUP:343,CORN_CHOWDER:344,FRIED_RICE:345,FRENCH_FRIES:346,GRILLED_CORN:347,HAMBURG_STEAK:348,TOMATO_PASTA:349,BAKED_POTATO:350,OMURICE:351,GRAVITY_BOOTS:352,GLIDER:353,AETHER_GLIDER:354,BIG_SHIP:355,LUMBER_AXE:302,FISHING_ROD:295,RAW_COD:296,COOKED_COD:297,RAW_SALMON:298,COOKED_SALMON:299,TROPICAL_FISH:300,PUFFERFISH:301,BUCKET:166,WATER_BUCKET:167,LAVA_BUCKET:168,LEATHER_HELM:170,LEATHER_CHEST:171,LEATHER_LEGS:172,LEATHER_BOOTS:173,IRON_HELM:174,IRON_CHEST:175,IRON_LEGS:176,IRON_BOOTS:177,DIAMOND_HELM:178,DIAMOND_CHEST:179,DIAMOND_LEGS:180,DIAMOND_BOOTS:181,CAMPFIRE:182,TRAPDOOR:183,IRON_DOOR_BOTTOM:184,IRON_DOOR_TOP:185,STONE_PLATE:186,GOLD_PLATE:187,IRON_PLATE:188,BIRCH_BUTTON:189,NOTE_BLOCK:190,FENCE_GATE:191,RED_WOOL:192,BLUE_WOOL:193,GREEN_WOOL:194,YELLOW_WOOL:195,SUGAR_CANE:196,POLISHED_GRANITE:197,CARPET_RED:198,SPRUCE_DOOR_BOTTOM:224,SPRUCE_DOOR_TOP:225,BIRCH_DOOR_BOTTOM:226,BIRCH_DOOR_TOP:227,LILY_PAD:221,CHERRY_LEAVES:222,TERRACOTTA:223,NETHERRACK:208,NETHER_BRICKS:209,SOUL_SAND:210,QUARTZ_ORE:211,NETHER_PORTAL:212,BASALT:213,BLAZE_ROD:284,BLAZE_POWDER:285,GHAST_TEAR:286,GOLD_NUGGET:287,NETHER_QUARTZ:288,CRIMSON_NYLIUM:214,CRIMSON_STEM:215,CRIMSON_WART:216,WARPED_NYLIUM:217,WARPED_STEM:218,WARPED_WART:219,SHROOMLIGHT:220,INFERNO_BLADE:289,SOUL_SCYTHE:290,WARPED_SPEAR:291,INFERNO_CORE:292,SOUL_CRYSTAL:293,WARPED_STEW:294,FLINT_AND_STEEL:260,LEAD:261,EMERALD:262,COPPER_INGOT:263,CLAY_BALL:264,BRICK_ITEM:265,PAPER:266,BOOK:267,MELON_SLICE:268,COOKIE:269,PUMPKIN_PIE:270,SHEARS:271,AMETHYST_BLOCK:199,AMETHYST_LAMP:200,BOUNCE_PAD:201,SPIKE_BLOCK:202,MEGA_TNT:203,SOUL_LANTERN:204,PACKED_ICE:205,QUARTZ_BLOCK:206,AMETHYST_ORE:207,COMPASS:272,CLOCK:273,SPYGLASS:275,EMERALD_SWORD:276,EMERALD_PICK:277,FIRE_CHARGE:278,TOTEM:279,SWEET_BERRIES:280,HEARTY_STEW:281,AMETHYST_SHARD:282,ARCHITECT_WAND:562,SYMMETRY_MIRROR:563,SHAPE_RULER:564,BLUEPRINT_ROD:565,TROWEL_PAINTER:566,UNDO_HOURGLASS:567,MUD:568,PACKED_MUD:569,MUD_BRICKS:570,MANGROVE_LOG:571,MANGROVE_ROOTS:572,MANGROVE_PLANKS:573,MANGROVE_LEAVES:574,SWAMP_MOSS:575,CATTAIL:576,GLOW_MOSS_LAMP:577,WARD_BEACON:578,BUNDLE:579,LARGE_TV:580,GLASS_SLAB:581,GLASS_WHITE_SLAB:582,GLASS_RED_SLAB:583,GLASS_ORANGE_SLAB:584,GLASS_YELLOW_SLAB:585,GLASS_LIME_SLAB:586,GLASS_GREEN_SLAB:587,GLASS_CYAN_SLAB:588,GLASS_BLUE_SLAB:589,GLASS_PURPLE_SLAB:590,GLASS_PINK_SLAB:591,GLASS_BROWN_SLAB:592,GLASS_BLACK_SLAB:593,STAINED_ART_SLAB:594,GLASS_STAIRS:595,GLASS_WHITE_STAIRS:596,GLASS_RED_STAIRS:597,GLASS_ORANGE_STAIRS:598,GLASS_YELLOW_STAIRS:599,GLASS_LIME_STAIRS:600,GLASS_GREEN_STAIRS:601,GLASS_CYAN_STAIRS:602,GLASS_BLUE_STAIRS:603,GLASS_PURPLE_STAIRS:604,GLASS_PINK_STAIRS:605,GLASS_BROWN_STAIRS:606,GLASS_BLACK_STAIRS:607,STAINED_ART_STAIRS:608,FROSTED_GLASS:609,TINTED_GLASS:610,GLASS_TRAPDOOR:611,NEON_CYAN:612,NEON_PINK:613,NEON_GOLD:614,CRYSTAL_PILLAR:615,MOSAIC_TILE:616,PRISMARINE_SLAB:617,PRISMARINE_STAIRS:618,QUARTZ_SLAB:619,QUARTZ_STAIRS:620,AMETHYST_SLAB:621,AMETHYST_STAIRS:622,TEMPEST_GLAIVE:623,SAPPHIRE_ORE:624,SAPPHIRE_BLOCK:625,SAPPHIRE:626,MITHRIL_ORE:627,MITHRIL_BLOCK:628,RAW_MITHRIL:629,MITHRIL_INGOT:630,ORICHALCUM_ORE:631,ORICHALCUM_BLOCK:632,RAW_ORICHALCUM:633,ORICHALCUM_INGOT:634,TITANIUM_ORE:635,TITANIUM_BLOCK:636,RAW_TITANIUM:637,TITANIUM_INGOT:638,PLATINUM_ORE:639,PLATINUM_BLOCK:640,RAW_PLATINUM:641,PLATINUM_INGOT:642,STARLIGHT_ORE:643,STARLIGHT_BLOCK:644,STARLIGHT_GEM:645,VOIDITE_ORE:646,VOIDITE_BLOCK:647,VOIDITE_SHARD:648,VOIDITE_INGOT:649,ENERGIUM_ORE:650,ENERGIUM_BLOCK:651,ENERGIUM_CRYSTAL:652,ADAMANTITE_ORE:653,ADAMANTITE_BLOCK:654,ADAMANTITE_INGOT:655,STEEL_INGOT:656,COPPER_DUST:657,IRON_DUST:658,GOLD_DUST:659,TITANIUM_GEAR:660,CIRCUIT_BOARD:661,ENERGY_CORE:662,MOTOR:663,SOLAR_CELL:664,REINFORCED_PLATE:665,NETHERITE_AXE:666,NETHERITE_SHOVEL:667,NETHERITE_HOE:668,NETHERITE_HELMET:669,NETHERITE_CHESTPLATE:670,NETHERITE_LEGGINGS:671,NETHERITE_BOOTS:672,NETHERITE_BOW:673,RUBY_AXE:674,RUBY_SHOVEL:675,RUBY_HOE:676,RUBY_HELMET:677,RUBY_CHESTPLATE:678,RUBY_LEGGINGS:679,RUBY_BOOTS:680,RUBY_BOW:681,EMERALD_AXE:682,EMERALD_SHOVEL:683,EMERALD_HOE:684,EMERALD_HELMET:685,EMERALD_CHESTPLATE:686,EMERALD_LEGGINGS:687,EMERALD_BOOTS:688,EMERALD_BOW:689,SAPPHIRE_SWORD:690,SAPPHIRE_PICK:691,MITHRIL_SWORD:692,MITHRIL_PICK:693,ORICHALCUM_SWORD:694,ORICHALCUM_PICK:695,TITANIUM_SWORD:696,TITANIUM_PICK:697,PLATINUM_SWORD:698,PLATINUM_PICK:699,ADAMANTITE_SWORD:700,ADAMANTITE_PICK:701,GOLD_CHAKRAM:702,NETHERITE_CHAKRAM:703,RUBY_CHAKRAM:704,SAPPHIRE_CHAKRAM:705,MITHRIL_CHAKRAM:706,ORICHALCUM_CHAKRAM:707,TITANIUM_CHAKRAM:708,PLATINUM_CHAKRAM:709,VOIDITE_CHAKRAM:710,STARLIGHT_CHAKRAM:711,NETHERITE_DESTROYER:712,NETHERITE_REAPER:713,RUBY_CRIMSON_LANCE:714,RUBY_STARHAMMER:715,EMERALD_VERDANT_BLADE:716,EMERALD_GALE_TWIN:717,ORICHALCUM_EXCALIBUR:718,MITHRIL_ARCANE_STAFF:719,ASTRAL_STARBLADE:720,VOIDITE_OBLIVION_SCYTHE:721,PLATINUM_FLASH_SPEAR:722,STORM_HAMMER:723,ADAMANTITE_HALBERD:724,PLASMA_RAILGUN:725,SPEED_RING:726,MINER_AMULET:727,EXP_CHARM:728,REPAIR_CRYSTAL:729,VORTEX_CORE_ITEM:730,CONVEYOR_BELT:731,FAST_CONVEYOR:732,HOPPER:733,ITEM_PIPE:734,AUTO_QUARRY:735,ORE_CRUSHER:736,ELECTRIC_FURNACE:737,SOLAR_GENERATOR:738,ENERGY_CELL:739,ITEM_COLLECTOR:740,ELEVATOR_BLOCK:741,SPEED_ASPHALT:742,FLOODLIGHT:743,STEEL_BLOCK:744,MACHINE_CASING:745,GEAR_BLOCK:746,HAZARD_STRIPE:747,REINFORCED_GLASS:748,STEEL_SCAFFOLD:749,JUMP_PAD:750,CHARGING_PAD:751,LAMP_NEON_GREEN:752,CRATE_INDUSTRIAL:753,CATWALK_GRATE:754,WRENCH:755,POWER_DRILL:756,CHAINSAW:757,ITEM_MAGNET:758,ORE_SCANNER:759,POCKET_CRAFTER:760,JETPACK:761,BED_ORANGE:762,BED_YELLOW:763,BED_LIME:764,BED_GREEN:765,BED_CYAN:766,BED_LIGHT_BLUE:767,BED_BLUE:768,BED_PURPLE:769,BED_MAGENTA:770,BED_PINK:771,BED_WHITE:772,BED_LIGHT_GRAY:773,BED_GRAY:774,BED_BLACK:775,BED_BROWN:776};
+const B={AIR:0,ANCIENT_DEBRIS:480,NETHERITE_BLOCK:481,CRYING_OBSIDIAN:482,GILDED_BLACKSTONE:483,BLACKSTONE:484,SOUL_FIRE:485,NETHER_GOLD_ORE:486,RESPAWN_ANCHOR:487,NETHER_SPROUT:488,CRIMSON_ROOTS:489,NETHERITE_SCRAP:490,NETHERITE_INGOT:491,NETHERITE_SWORD:492,NETHERITE_PICK:493,NETHER_EYE:494,TRIPLE_BOW:506,EXPLOSIVE_BOW:507,HOMING_BOW:508,FROST_BOW:509,STORM_BOW:510,RUBY_ORE:511,RUBY_BLOCK:512,RUIN_STONE:513,RUIN_ALTAR:514,RUBY:515,RUBY_SWORD:516,RUBY_PICK:517,RUBY_SHARD:518,COLOSSUS_HAMMER:519,RUBY_CROWN:520,GLACIAL_STONE:521,PERMAFROST:522,CRYO_ORE:523,CRYO_LAMP:524,FROST_LOG:525,FROST_LEAVES:526,CRYO_CRYSTAL:527,FROST_PLANKS:528,CRYO_SWORD:529,CRYO_PICK:530,CRYO_STAFF:531,FROST_AMULET:532,FROST_SIGIL:533,MIRAGE_BLADE:534,CRYO_HEART:535,ALTAR_COMPASS:536,NETHER_AMETHYST:537,CINDER_ORE:538,CHAR_BASALT:539,EMBER_LANTERN:540,ASH_STONE:541,ASH_CRYSTAL:542,CINDER_INGOT:543,INFERNO_GREATSWORD:544,VOID_SCYTHE:545,SOLAR_STAFF:546,EMBER_CHARM:547,NETHER_STAR_SHARD:548,XMAS_LEAVES:549,GIFT_RED:550,GIFT_GREEN:551,XMAS_ORB:552,CANDY_CANE:553,GINGERBREAD:554,HOT_COCOA:555,SANTA_STAFF:556,XMAS_TREE_KIT:557,SNOW_LANTERN:558,XMAS_STAR:559,WORLD_MAP:560,COMPARATOR:561,COPPER_CHAKRAM:501,IRON_CHAKRAM:502,DIAMOND_CHAKRAM:503,EMERALD_CHAKRAM:504,AMETHYST_CHAKRAM:505,ENCHANT_TABLE:495,LAPIS_ORE:496,LAPIS_BLOCK:497,LAPIS_LAZULI:498,XP_BOTTLE:499,ENCHANT_BOOK:500,WOOD_CHAIR:440,HINOKI_CHAIR:441,DARK_CHAIR:442,STOOL:443,DINING_BENCH:444,SOFA_RED:445,SOFA_BLUE:446,SOFA_GREEN:447,SOFA_CREAM:448,SOFA_DARK:449,ZABUTON_RED:450,ZABUTON_BLUE:451,ZABUTON_GREEN:452,ZABUTON_GOLD:453,ZABUTON_PINK:454,THRONE:455,TOILET:456,BATHTUB:457,CHABUDAI:458,KOTATSU:459,WOOD_TABLE:460,GLASS_TABLE:461,DESK:462,TV_STAND:463,DESK_LAMP:464,TANSU:465,KITCHEN_SINK:466,FRIDGE:467,PIANO:468,PARK_BENCH:469,TATAMI:360,TATAMI_RIMLESS:361,TATAMI_MAT:362,TATAMI_OLD:363,FUSUMA_WHITE_B:364,FUSUMA_WHITE_T:365,FUSUMA_ART_B:366,FUSUMA_ART_T:367,FUSUMA_SAKURA_B:368,FUSUMA_SAKURA_T:369,SHOJI_B:370,SHOJI_T:371,YUKIMI_B:372,YUKIMI_T:373,KOUSHI_B:374,KOUSHI_T:375,SHIKKUI:376,SHIKKUI_BASE:377,TSUCHIKABE:378,KAWARA_BLACK:379,KAWARA_BLUE:380,KAWARA_RED:381,BAMBOO_BLOCK:382,BAMBOO_FENCE:383,HINOKI_PLANKS:384,YAKISUGI:385,ICHIMATSU:386,ASANOHA_LAMP:387,ANDON:388,ISHIDOUROU:389,MIKAGE_STONE:390,TOBIISHI:391,IRORI:392,GLASS_WHITE:393,GLASS_RED:394,GLASS_ORANGE:395,GLASS_YELLOW:396,GLASS_LIME:397,GLASS_GREEN:398,GLASS_CYAN:399,GLASS_BLUE:400,GLASS_PURPLE:401,GLASS_PINK:402,GLASS_BROWN:403,GLASS_BLACK:404,CONC_WHITE:405,CONC_GRAY:406,CONC_BLACK:407,CONC_RED:408,CONC_BLUE:409,CONC_CYAN:410,CONC_YELLOW:411,CONC_GREEN:412,CONC_PINK:413,MARBLE:414,MARBLE_BLACK:415,CEILING_LIGHT:416,WHITE_BRICKS:417,DARK_BRICKS:418,WHITE_TILE:419,CHECK_RED:420,CHECK_BLUE:421,CARPET_BLUE:422,CARPET_GREEN:423,CARPET_YELLOW:424,CARPET_PURPLE:425,CARPET_BLACK:426,CHERRY_SLAB:427,HINOKI_SLAB:428,KAWARA_SLAB:429,HINOKI_FENCE:430,IRON_BARS:431,STAINED_ART:432,DUEL_SCROLL:283,LASSO:274,GRASS:1,DIRT:2,STONE:3,COBBLE:4,SAND:5,SANDSTONE:6,SPRUCE_FENCE:232,SPRUCE_GATE:233,SPRUCE_TRAPDOOR:234,SPRUCE_PLATE:235,SPRUCE_BUTTON:236,BIRCH_FENCE:237,BIRCH_GATE:238,BIRCH_TRAPDOOR:239,BIRCH_PLATE:240,CHERRY_FENCE:241,CHERRY_GATE:242,CHERRY_TRAPDOOR:243,CHERRY_PLATE:244,CHERRY_BUTTON:245,PRISMARINE:246,SEA_LANTERN:247,KELP:248,SEAGRASS:249,CORAL_PINK:250,CORAL_BLUE:251,CORAL_GOLD:252,SPONGE:253,DARK_PRISMARINE:254,COOKING_STATION:255,SPRUCE_DOOR_BOTTOM:224,SPRUCE_DOOR_TOP:225,BIRCH_DOOR_BOTTOM:226,BIRCH_DOOR_TOP:227,CHERRY_LOG:228,CHERRY_PLANKS:229,CHERRY_DOOR_BOTTOM:230,CHERRY_DOOR_TOP:231,OAK_LOG:7,OAK_PLANKS:8,OAK_LEAVES:9,BRICKS:10,GLASS:11,SNOW:12,ICE:13,COAL_ORE:14,IRON_ORE:15,GOLD_ORE:16,DIAMOND_ORE:17,GLOWSTONE:18,OBSIDIAN:19,LAVA:20,WATER:21,TALL_GRASS:22,POPPY:23,DANDELION:24,CACTUS:25,SPRUCE_LEAVES:26,TORCH:27,TORCH_PX:28,TORCH_NX:29,TORCH_PZ:30,TORCH_NZ:31,BEDROCK:32,GOLD_BLOCK:33,DIAMOND_BLOCK:34,CRAFTING_TABLE:35,FURNACE:36,CHEST:37,STONE_BRICKS:38,WOOL:39,OAK_SLAB:40,COBBLE_SLAB:41,STONE_SLAB:42,BRICK_SLAB:43,SANDSTONE_SLAB:44,OAK_STAIRS:45,COBBLE_STAIRS:46,STONE_STAIRS:47,BRICK_STAIRS:48,SANDSTONE_STAIRS:49,OAK_FENCE:50,OAK_DOOR_BOTTOM:51,OAK_DOOR_TOP:52,LADDER:53,BED_FOOT:54,BED_HEAD:55,FARMLAND:56,WHEAT:57,OAK_SAPLING:58,IRON_BLOCK:59,LANTERN:60,REDSTONE_ORE:61,REDSTONE_WIRE:62,REDSTONE_BLOCK:63,REDSTONE_TORCH:64,LEVER:65,STONE_BUTTON:66,OAK_BUTTON:67,PRESSURE_PLATE:68,REPEATER:69,REDSTONE_LAMP:70,TNT:71,PISTON:72,STICKY_PISTON:73,PISTON_HEAD:74,DISPENSER:75,DROPPER:76,OBSERVER:77,GRAVEL:78,CLAY:79,SPRUCE_LOG:80,SPRUCE_PLANKS:81,BIRCH_LOG:82,BIRCH_PLANKS:83,BIRCH_LEAVES:84,MOSSY_COBBLE:85,SMOOTH_STONE:86,DEEPSLATE:87,BOOKSHELF:88,MELON:89,PUMPKIN:90,JACK_O_LANTERN:91,HAY_BLOCK:92,MAGMA_BLOCK:93,SLIME_BLOCK:94,EMERALD_ORE:95,EMERALD_BLOCK:96,COPPER_ORE:97,COPPER_BLOCK:98,FIRE:99,STICK:100,COAL:101,IRON_INGOT:102,GOLD_INGOT:103,DIAMOND:104,WHEAT_SEEDS:105,WHEAT_ITEM:106,BONE:107,BONE_MEAL:108,STRING:109,FEATHER:110,LEATHER:111,GUNPOWDER:112,ARROW:113,FLINT:114,APPLE:120,BREAD:121,GOLDEN_APPLE:122,RAW_PORK:123,COOKED_PORK:124,RAW_BEEF:125,STEAK:126,RAW_MUTTON:127,COOKED_MUTTON:128,RAW_CHICKEN:129,COOKED_CHICKEN:130,ROTTEN_FLESH:131,SLIME_BALL:132,WOOD_PICK:140,STONE_PICK:141,IRON_PICK:142,GOLD_PICK:143,DIAMOND_PICK:144,WOOD_AXE:145,STONE_AXE:146,IRON_AXE:147,GOLD_AXE:148,DIAMOND_AXE:149,WOOD_SHOVEL:150,STONE_SHOVEL:151,IRON_SHOVEL:152,GOLD_SHOVEL:153,DIAMOND_SHOVEL:154,WOOD_HOE:155,STONE_HOE:156,IRON_HOE:157,GOLD_HOE:158,DIAMOND_HOE:159,WOOD_SWORD:160,STONE_SWORD:161,IRON_SWORD:162,GOLD_SWORD:163,DIAMOND_SWORD:164,BOW:165,WOOD_THROW_PICK:303,STONE_THROW_PICK:304,IRON_THROW_PICK:305,GOLD_THROW_PICK:306,DIAMOND_THROW_PICK:307,OAK_BOAT:308,SPRUCE_BOAT:309,BIRCH_BOAT:310,CHERRY_BOAT:311,CRIMSON_BOAT:312,WARPED_BOAT:313,PRISMARINE_SHARD:314,PRISMARINE_CRYSTAL:315,SHARK_TOOTH:316,HEART_OF_SEA:317,TRIDENT:318,CORAL_SPEAR:319,SHARK_BLADE:320,ABYSS_TRIDENT:321,CONDUIT_CHARM:322,SWIM_FINS:323,ABYSS_FINS:324,RICE_SEED:325,RICE_GRAIN:326,CARROT:327,ONION:328,POTATO:329,TOMATO:330,CORN:331,COOKING_POT:332,SKILLET:333,CUTTING_BOARD:334,COOKED_RICE:335,ONIGIRI:336,SUSHI_PLATTER:337,POTATO_SALAD:338,GARDEN_SALAD:339,CURRY_RICE:340,CREAM_STEW:341,TOMATO_SOUP:342,MISO_SOUP:343,CORN_CHOWDER:344,FRIED_RICE:345,FRENCH_FRIES:346,GRILLED_CORN:347,HAMBURG_STEAK:348,TOMATO_PASTA:349,BAKED_POTATO:350,OMURICE:351,GRAVITY_BOOTS:352,GLIDER:353,AETHER_GLIDER:354,BIG_SHIP:355,LUMBER_AXE:302,FISHING_ROD:295,RAW_COD:296,COOKED_COD:297,RAW_SALMON:298,COOKED_SALMON:299,TROPICAL_FISH:300,PUFFERFISH:301,BUCKET:166,WATER_BUCKET:167,LAVA_BUCKET:168,LEATHER_HELM:170,LEATHER_CHEST:171,LEATHER_LEGS:172,LEATHER_BOOTS:173,IRON_HELM:174,IRON_CHEST:175,IRON_LEGS:176,IRON_BOOTS:177,DIAMOND_HELM:178,DIAMOND_CHEST:179,DIAMOND_LEGS:180,DIAMOND_BOOTS:181,CAMPFIRE:182,TRAPDOOR:183,IRON_DOOR_BOTTOM:184,IRON_DOOR_TOP:185,STONE_PLATE:186,GOLD_PLATE:187,IRON_PLATE:188,BIRCH_BUTTON:189,NOTE_BLOCK:190,FENCE_GATE:191,RED_WOOL:192,BLUE_WOOL:193,GREEN_WOOL:194,YELLOW_WOOL:195,SUGAR_CANE:196,POLISHED_GRANITE:197,CARPET_RED:198,SPRUCE_DOOR_BOTTOM:224,SPRUCE_DOOR_TOP:225,BIRCH_DOOR_BOTTOM:226,BIRCH_DOOR_TOP:227,LILY_PAD:221,CHERRY_LEAVES:222,TERRACOTTA:223,NETHERRACK:208,NETHER_BRICKS:209,SOUL_SAND:210,QUARTZ_ORE:211,NETHER_PORTAL:212,BASALT:213,BLAZE_ROD:284,BLAZE_POWDER:285,GHAST_TEAR:286,GOLD_NUGGET:287,NETHER_QUARTZ:288,CRIMSON_NYLIUM:214,CRIMSON_STEM:215,CRIMSON_WART:216,WARPED_NYLIUM:217,WARPED_STEM:218,WARPED_WART:219,SHROOMLIGHT:220,INFERNO_BLADE:289,SOUL_SCYTHE:290,WARPED_SPEAR:291,INFERNO_CORE:292,SOUL_CRYSTAL:293,WARPED_STEW:294,FLINT_AND_STEEL:260,LEAD:261,EMERALD:262,COPPER_INGOT:263,CLAY_BALL:264,BRICK_ITEM:265,PAPER:266,BOOK:267,MELON_SLICE:268,COOKIE:269,PUMPKIN_PIE:270,SHEARS:271,AMETHYST_BLOCK:199,AMETHYST_LAMP:200,BOUNCE_PAD:201,SPIKE_BLOCK:202,MEGA_TNT:203,SOUL_LANTERN:204,PACKED_ICE:205,QUARTZ_BLOCK:206,AMETHYST_ORE:207,COMPASS:272,CLOCK:273,SPYGLASS:275,EMERALD_SWORD:276,EMERALD_PICK:277,FIRE_CHARGE:278,TOTEM:279,SWEET_BERRIES:280,HEARTY_STEW:281,AMETHYST_SHARD:282,ARCHITECT_WAND:562,SYMMETRY_MIRROR:563,SHAPE_RULER:564,BLUEPRINT_ROD:565,TROWEL_PAINTER:566,UNDO_HOURGLASS:567,MUD:568,PACKED_MUD:569,MUD_BRICKS:570,MANGROVE_LOG:571,MANGROVE_ROOTS:572,MANGROVE_PLANKS:573,MANGROVE_LEAVES:574,SWAMP_MOSS:575,CATTAIL:576,GLOW_MOSS_LAMP:577,WARD_BEACON:578,BUNDLE:579,LARGE_TV:580,GLASS_SLAB:581,GLASS_WHITE_SLAB:582,GLASS_RED_SLAB:583,GLASS_ORANGE_SLAB:584,GLASS_YELLOW_SLAB:585,GLASS_LIME_SLAB:586,GLASS_GREEN_SLAB:587,GLASS_CYAN_SLAB:588,GLASS_BLUE_SLAB:589,GLASS_PURPLE_SLAB:590,GLASS_PINK_SLAB:591,GLASS_BROWN_SLAB:592,GLASS_BLACK_SLAB:593,STAINED_ART_SLAB:594,GLASS_STAIRS:595,GLASS_WHITE_STAIRS:596,GLASS_RED_STAIRS:597,GLASS_ORANGE_STAIRS:598,GLASS_YELLOW_STAIRS:599,GLASS_LIME_STAIRS:600,GLASS_GREEN_STAIRS:601,GLASS_CYAN_STAIRS:602,GLASS_BLUE_STAIRS:603,GLASS_PURPLE_STAIRS:604,GLASS_PINK_STAIRS:605,GLASS_BROWN_STAIRS:606,GLASS_BLACK_STAIRS:607,STAINED_ART_STAIRS:608,FROSTED_GLASS:609,TINTED_GLASS:610,GLASS_TRAPDOOR:611,NEON_CYAN:612,NEON_PINK:613,NEON_GOLD:614,CRYSTAL_PILLAR:615,MOSAIC_TILE:616,PRISMARINE_SLAB:617,PRISMARINE_STAIRS:618,QUARTZ_SLAB:619,QUARTZ_STAIRS:620,AMETHYST_SLAB:621,AMETHYST_STAIRS:622,TEMPEST_GLAIVE:623,SAPPHIRE_ORE:624,SAPPHIRE_BLOCK:625,SAPPHIRE:626,MITHRIL_ORE:627,MITHRIL_BLOCK:628,RAW_MITHRIL:629,MITHRIL_INGOT:630,ORICHALCUM_ORE:631,ORICHALCUM_BLOCK:632,RAW_ORICHALCUM:633,ORICHALCUM_INGOT:634,TITANIUM_ORE:635,TITANIUM_BLOCK:636,RAW_TITANIUM:637,TITANIUM_INGOT:638,PLATINUM_ORE:639,PLATINUM_BLOCK:640,RAW_PLATINUM:641,PLATINUM_INGOT:642,STARLIGHT_ORE:643,STARLIGHT_BLOCK:644,STARLIGHT_GEM:645,VOIDITE_ORE:646,VOIDITE_BLOCK:647,VOIDITE_SHARD:648,VOIDITE_INGOT:649,ENERGIUM_ORE:650,ENERGIUM_BLOCK:651,ENERGIUM_CRYSTAL:652,ADAMANTITE_ORE:653,ADAMANTITE_BLOCK:654,ADAMANTITE_INGOT:655,STEEL_INGOT:656,COPPER_DUST:657,IRON_DUST:658,GOLD_DUST:659,TITANIUM_GEAR:660,CIRCUIT_BOARD:661,ENERGY_CORE:662,MOTOR:663,SOLAR_CELL:664,REINFORCED_PLATE:665,NETHERITE_AXE:666,NETHERITE_SHOVEL:667,NETHERITE_HOE:668,NETHERITE_HELMET:669,NETHERITE_CHESTPLATE:670,NETHERITE_LEGGINGS:671,NETHERITE_BOOTS:672,NETHERITE_BOW:673,RUBY_AXE:674,RUBY_SHOVEL:675,RUBY_HOE:676,RUBY_HELMET:677,RUBY_CHESTPLATE:678,RUBY_LEGGINGS:679,RUBY_BOOTS:680,RUBY_BOW:681,EMERALD_AXE:682,EMERALD_SHOVEL:683,EMERALD_HOE:684,EMERALD_HELMET:685,EMERALD_CHESTPLATE:686,EMERALD_LEGGINGS:687,EMERALD_BOOTS:688,EMERALD_BOW:689,SAPPHIRE_SWORD:690,SAPPHIRE_PICK:691,MITHRIL_SWORD:692,MITHRIL_PICK:693,ORICHALCUM_SWORD:694,ORICHALCUM_PICK:695,TITANIUM_SWORD:696,TITANIUM_PICK:697,PLATINUM_SWORD:698,PLATINUM_PICK:699,ADAMANTITE_SWORD:700,ADAMANTITE_PICK:701,GOLD_CHAKRAM:702,NETHERITE_CHAKRAM:703,RUBY_CHAKRAM:704,SAPPHIRE_CHAKRAM:705,MITHRIL_CHAKRAM:706,ORICHALCUM_CHAKRAM:707,TITANIUM_CHAKRAM:708,PLATINUM_CHAKRAM:709,VOIDITE_CHAKRAM:710,STARLIGHT_CHAKRAM:711,NETHERITE_DESTROYER:712,NETHERITE_REAPER:713,RUBY_CRIMSON_LANCE:714,RUBY_STARHAMMER:715,EMERALD_VERDANT_BLADE:716,EMERALD_GALE_TWIN:717,ORICHALCUM_EXCALIBUR:718,MITHRIL_ARCANE_STAFF:719,ASTRAL_STARBLADE:720,VOIDITE_OBLIVION_SCYTHE:721,PLATINUM_FLASH_SPEAR:722,STORM_HAMMER:723,ADAMANTITE_HALBERD:724,PLASMA_RAILGUN:725,SPEED_RING:726,MINER_AMULET:727,EXP_CHARM:728,REPAIR_CRYSTAL:729,VORTEX_CORE_ITEM:730,CONVEYOR_BELT:731,FAST_CONVEYOR:732,HOPPER:733,ITEM_PIPE:734,AUTO_QUARRY:735,ORE_CRUSHER:736,ELECTRIC_FURNACE:737,SOLAR_GENERATOR:738,ENERGY_CELL:739,ITEM_COLLECTOR:740,ELEVATOR_BLOCK:741,SPEED_ASPHALT:742,FLOODLIGHT:743,STEEL_BLOCK:744,MACHINE_CASING:745,GEAR_BLOCK:746,HAZARD_STRIPE:747,REINFORCED_GLASS:748,STEEL_SCAFFOLD:749,JUMP_PAD:750,CHARGING_PAD:751,LAMP_NEON_GREEN:752,CRATE_INDUSTRIAL:753,CATWALK_GRATE:754,WRENCH:755,POWER_DRILL:756,CHAINSAW:757,ITEM_MAGNET:758,ORE_SCANNER:759,POCKET_CRAFTER:760,JETPACK:761,BED_ORANGE:762,BED_YELLOW:763,BED_LIME:764,BED_GREEN:765,BED_CYAN:766,BED_LIGHT_BLUE:767,BED_BLUE:768,BED_PURPLE:769,BED_MAGENTA:770,BED_PINK:771,BED_WHITE:772,BED_LIGHT_GRAY:773,BED_GRAY:774,BED_BLACK:775,BED_BROWN:776,SNOWBALL:777};
 const T={ANC_DEB:320,NETH_BLK:321,CRY_OBS:322,GILD_BLK:323,BLK_STN:324,SOUL_FIRE:325,NETH_GOLD:326,ANCHOR_T:327,ANCHOR_S:328,NETH_SPR:329,CRIM_ROOT:330,ENC_TOP:332,ENC_SIDE:333,ENC_BOT:334,LAPIS_ORE:335,LAPIS_BLK:336,RUBY_ORE:340,RUBY_BLK:341,RUIN_STN:342,RUIN_ALT_T:343,RUIN_ALT_S:344,RUIN_ALT_ON:345,GLAC_STN:348,PERMAFROST:349,CRYO_ORE:350,CRYO_LAMP:351,FROST_LOG_T:352,FROST_LOG_S:353,FROST_LF:354,FROST_PLK:355,NETHER_AMETH:356,CINDER_ORE:357,CHAR_BASALT:358,EMBER_LANTERN:359,ASH_STONE:360,ASH_CRYSTAL:361,XMAS_LF:362,GIFT_RED_S:363,GIFT_RED_T:364,GIFT_GRN_S:365,GIFT_GRN_T:366,XMAS_ORB:367,SNOW_LANTERN:368,XMAS_STAR:369,COMPARATOR_OFF:370,COMPARATOR_ON:371,F_WOOD:290,F_WOOD_D:291,F_HINOKI:292,F_SOFA_R:293,F_SOFA_B:294,F_SOFA_G:295,F_SOFA_W:296,F_SOFA_K:297,F_ZAB_R:298,F_ZAB_B:299,F_ZAB_G:300,F_ZAB_Y:301,F_ZAB_P:302,F_GOLD:303,F_CERAM:304,F_IRON:305,F_WATER:306,F_TV_OFF:307,F_TV_ON:308,F_LAMP_OFF:309,F_LAMP_ON:310,F_TANSU:311,F_PIANO:312,F_KEYS:313,F_FRIDGE:314,F_DESK:315,F_GLASS:316,F_KOTATSU:317,F_TANSU_S:318,NETHERRACK:139,NETHER_BRICKS:140,SOUL_SAND:141,QUARTZ_ORE:142,NETHER_PORTAL:143,BASALT:144,CRIM_NYL_T:145,CRIM_NYL_S:146,CRIM_STEM:147,CRIM_WART:148,WARP_NYL_T:149,WARP_NYL_S:150,WARP_STEM:151,WARP_WART:152,SHROOM:153,LILY_PAD:154,CHERRY_LEAVES:155,TERRACOTTA:156,SP_DOOR_B:157,SP_DOOR_T:158,BI_DOOR_B:159,BI_DOOR_T:160,GRASS_TOP:0,GRASS_SIDE:1,DIRT:2,STONE:3,COBBLE:4,SAND:5,SANDSTONE_TOP:6,SANDSTONE_SIDE:7,LOG_TOP:8,LOG_SIDE:9,PLANKS:10,LEAVES:11,BRICKS:12,GLASS:13,SNOW:14,ICE:15,COAL_ORE:16,IRON_ORE:17,GOLD_ORE:18,DIAMOND_ORE:19,GLOWSTONE:20,OBSIDIAN:21,LAVA:22,WATER:23,TALL_GRASS:24,POPPY:25,DANDELION:26,CACTUS_TOP:27,CACTUS_SIDE:28,SP_TRAP:171,BI_TRAP:172,CH_TRAP:173,CHERRY_LOG_T:161,CHERRY_LOG_S:162,CHERRY_PLK:163,SPD_B2:164,SPD_T2:165,BID_B2:166,BID_T2:167,CHD_B2:168,CHD_T2:169,CHL_2:170,SPRUCE_LEAVES:29,TORCH:30,BEDROCK:31,GOLD_BLOCK:32,DIAMOND_BLOCK:33,CRAFT_TOP:34,CRAFT_SIDE:35,FURNACE_TOP:36,FURNACE_SIDE:37,FURNACE_IDLE:38,FURNACE_LIT:39,CHEST_TOP:40,CHEST_SIDE:41,CHEST_FRONT:42,STONE_BRICKS:43,WOOL:44,IRON_BLOCK:45,DOOR_BOTTOM:46,DOOR_TOP:47,LADDER:48,BED_HEAD:49,BED_FOOT:50,BED_SIDE:51,FARMLAND_DRY:52,FARMLAND_WET:53,WHEAT_0:54,WHEAT_1:55,WHEAT_2:56,WHEAT_3:57,SAPLING:58,LANTERN:59,REDSTONE_ORE:60,REDSTONE_BLOCK:61,REDSTONE_WIRE:62,RS_TORCH_ON:63,RS_TORCH_OFF:64,LEVER_BASE:65,REPEATER_OFF:66,REPEATER_ON:67,LAMP_OFF:68,LAMP_ON:69,PISTON_SIDE:70,PISTON_TOP:71,PISTON_STICKY:72,PISTON_BACK:73,PISTON_INNER:74,DISPENSER_FRONT:75,DROPPER_FRONT:76,DISPENSER_SIDE:77,TNT_SIDE:78,TNT_TOP:79,TNT_BOTTOM:80,PLATE_TOP:81,OBSERVER_FRONT:82,OBSERVER_BACK:83,OBSERVER_SIDE:84,GRAVEL:85,CLAY:86,SPRUCE_LOG_TOP:87,SPRUCE_LOG_SIDE:88,SPRUCE_PLANKS:89,BIRCH_LOG_TOP:90,BIRCH_LOG_SIDE:91,BIRCH_PLANKS:92,BIRCH_LEAVES:93,MOSSY_COBBLE:94,SMOOTH_STONE:95,DEEPSLATE:96,BOOKSHELF:97,MELON_TOP:98,MELON_SIDE:99,PUMPKIN_TOP:100,PUMPKIN_SIDE:101,PUMPKIN_FRONT:102,JACK_FRONT:103,HAY_TOP:104,HAY_SIDE:105,MAGMA_BLOCK:106,SLIME_BLOCK:107,EMERALD_ORE:108,EMERALD_BLOCK:109,COPPER_ORE:110,COPPER_BLOCK:111,FIRE_0:112,CAMPFIRE_LOG:113,TRAPDOOR:114,IRON_DOOR_B:115,IRON_DOOR_T:116,STONE_PLATE:117,GOLD_PLATE:118,IRON_PLATE:119,NOTE_BLOCK:120,RED_WOOL:121,BLUE_WOOL:122,GREEN_WOOL:123,YELLOW_WOOL:124,SUGAR_CANE:125,GRANITE:126,AMETHYST:127,AMETHYST_LAMP:128,BOUNCE_TOP:129,BOUNCE_SIDE:130,SPIKE_TOP:131,SPIKE_SIDE:132,MEGA_TNT_TOP:133,MEGA_TNT_SIDE:134,SOUL_LANTERN:135,PACKED_ICE:136,QUARTZ:137,AMETHYST_ORE:138,PRISMARINE:174,DARK_PRISMARINE:175,SEA_LANTERN:176,KELP:177,SEAGRASS:178,CORAL_PINK:179,CORAL_BLUE:180,CORAL_GOLD:181,SPONGE:182,RICE_0:183,RICE_1:184,RICE_2:185,RICE_3:186,CARROT_0:187,CARROT_1:188,CARROT_2:189,CARROT_3:190,ONION_0:191,ONION_1:192,ONION_2:193,ONION_3:194,POTATO_0:195,POTATO_1:196,POTATO_2:197,POTATO_3:198,TOMATO_0:199,TOMATO_1:200,TOMATO_2:201,TOMATO_3:202,CORN_0:203,CORN_1:204,CORN_2:205,CORN_3:206,STOVE_TOP:207,STOVE_SIDE:208,POT_METAL:209,POT_SOUP:210,BOARD_TOP:211,SKILLET_TOP:212,TATAMI:220,TATAMI_RM:221,TATAMI_OLD:222,FUSUMA_W_B:223,FUSUMA_W_T:224,FUSUMA_A_B:225,FUSUMA_A_T:226,FUSUMA_S_B:227,FUSUMA_S_T:228,SHOJI_B:229,SHOJI_T:230,YUKIMI_B:231,YUKIMI_T:232,KOUSHI_B:233,KOUSHI_T:234,SHIKKUI:235,SHIKKUI_BASE:236,TSUCHIKABE:237,KAWARA_BK:238,KAWARA_BL:239,KAWARA_RD:240,BAMBOO_T:241,BAMBOO_S:242,HINOKI:243,YAKISUGI:244,ICHIMATSU:245,ASANOHA:246,ANDON:247,ISHIDOUROU:248,MIKAGE:249,IRORI_T:250,IRORI_S:251,G_WHITE:252,G_RED:253,G_ORANGE:254,G_YELLOW:255,G_LIME:256,G_GREEN:257,G_CYAN:258,G_BLUE:259,G_PURPLE:260,G_PINK:261,G_BROWN:262,G_BLACK:263,C_WHITE:264,C_GRAY:265,C_BLACK:266,C_RED:267,C_BLUE:268,C_CYAN:269,C_YELLOW:270,C_GREEN:271,C_PINK:272,MARBLE:273,MARBLE_BK:274,CEIL_LT:275,W_BRICKS:276,D_BRICKS:277,W_TILE:278,CHK_RED:279,CHK_BLUE:280,P_WOOL:281,K_WOOL:282,IRON_BARS:283,ST_ART:284,TOBIISHI:285,MUD:372,PACKED_MUD:373,MUD_BRICKS:374,MANGROVE_LOG_TOP:375,MANGROVE_LOG_SIDE:376,MANGROVE_ROOTS:377,MANGROVE_PLANKS:378,MANGROVE_LEAVES:379,SWAMP_MOSS:380,CATTAIL:381,GLOW_MOSS_LAMP:382,WARD_BEACON:383,BUNDLE:384,LARGE_TV_OFF:385,LARGE_TV_ON:386,FROSTED_GLASS:387,TINTED_GLASS:388,GLASS_TRAPDOOR:389,NEON_CYAN:390,NEON_PINK:391,NEON_GOLD:392,CRYSTAL_PILLAR:393,MOSAIC_TILE:394,SAPPHIRE_ORE:395,SAPPHIRE_BLOCK:396,MITHRIL_ORE:397,MITHRIL_BLOCK:398,ORICHALCUM_ORE:399,ORICHALCUM_BLOCK:400,TITANIUM_ORE:401,TITANIUM_BLOCK:402,PLATINUM_ORE:403,PLATINUM_BLOCK:404,STARLIGHT_ORE:405,STARLIGHT_BLOCK:406,VOIDITE_ORE:407,VOIDITE_BLOCK:408,ENERGIUM_ORE:409,ENERGIUM_BLOCK:410,ADAMANTITE_ORE:411,ADAMANTITE_BLOCK:412,CONV_TOP:413,CONV_SIDE:414,FCONV_TOP:415,HOPPER_TOP:416,HOPPER_SIDE:417,PIPE_SIDE:418,PIPE_END:419,QUARRY_TOP:420,QUARRY_SIDE:421,CRUSHER_FRONT:422,CRUSHER_SIDE:423,EFURN_FRONT:424,EFURN_SIDE:425,SOLAR_TOP:426,SOLAR_SIDE:427,ECELL_FRONT:428,ECELL_SIDE:429,COLL_TOP:430,COLL_SIDE:431,ELEV_TOP:432,ELEV_SIDE:433,ASPHALT_TOP:434,ASPHALT_SIDE:435,FLOOD_FRONT:436,FLOOD_SIDE:437,STEEL_BLOCK:438,MACH_CASE:439,GEAR_BLOCK:440,HAZARD_BLOCK:441,REINF_GLASS:442,SCAFF_SIDE:443,SCAFF_TOP:444,JUMPPAD_TOP:445,JUMPPAD_SIDE:446,CHARGE_TOP:447,CHARGE_SIDE:448,SIGNAL_GREEN:449,CRATE_SIDE:450,CRATE_TOP:451,CATWALK_TOP:452,BED_HEAD_W:453,BED_FOOT_W:454,BED_SIDE_W:455};
 
 const ITEMS={};
@@ -1633,6 +1643,7 @@ regItem(B.SPYGLASS,'望遠鏡 (右長押しズーム)',{isBlock:false,maxStack:1
 regItem(B.EMERALD_SWORD,'エメラルドの剣',{isBlock:false,maxStack:1,toolKind:'sword',tier:6,maxDur:1800});
 regItem(B.EMERALD_PICK,'エメラルドのツルハシ',{isBlock:false,maxStack:1,toolKind:'pickaxe',tier:6,maxDur:1800});
 regItem(B.FIRE_CHARGE,'ファイヤーチャージ (火球発射)',{isBlock:false,maxStack:64});
+regItem(B.SNOWBALL,'雪玉 (投げてノックバック)',{isBlock:false,maxStack:16});
 regItem(B.TOTEM,'不死のトーテム (致命傷から1回蘇生)',{isBlock:false,maxStack:1});
 regItem(B.SWEET_BERRIES,'スイートベリー (+3)',{isBlock:false,food:3,sat:1.8,crumbCol:0xdc2626});
 regItem(B.HEARTY_STEW,'特製シチュー (+10/HP+4)',{isBlock:false,food:10,sat:12,heal:4,crumbCol:0xb45309});
@@ -2401,6 +2412,7 @@ m24(B.SPYGLASS,(p,ln,r,g)=>{for(let i=0;i<12;i++)r(5+i,17-i,3,3,i<4?'#b45309':(i
 m24(B.EMERALD_SWORD,(p,ln,r,g)=>{p(3,20,'#fde047');ln(4,19,8,15,'#8c5d30');ln(6,12,11,17,'#047857');for(let i=0;i<=11;i++){p(9+i,14-i,'#059669');p(8+i,14-i,'#a7f3d0');p(9+i,15-i,'#10b981');}outl(g.canvas,'#022c22');});
 m24(B.EMERALD_PICK,(p,ln,r,g)=>{for(let i=0;i<=13;i++){p(4+i,19-i,'#8c5d30');p(5+i,19-i,'#543519');}r(15,5,4,4,'#10b981');for(let x=7;x<=17;x++){p(x,x>12?4:3,'#a7f3d0');p(x,x>12?5:4,'#10b981');}for(let y=8;y<=15;y++)p(y<11?19:20,y,'#10b981');outl(g.canvas,'#022c22');});
 m24(B.FIRE_CHARGE,(p,ln,r,g)=>{const C=['................','......ff........','.....foof..f....','....frrroofo....','...drrryyrooo...','..ddryyyyyrood..','..droyywwyyrod..','.ddroywwwwyorod.','.drrryywwyyrrdd.','.ddrrryyyyrrddd.','..ddrrrryrrddd..','..ddccrrrrccdd..','...ddccrrccdd...','....dddddddd....','......dddd......','................'],M={d:'#2b1410',c:'#5c2414',r:'#dc2626',o:'#f97316',f:'#fb923c',y:'#facc15',w:'#fef9c3'};for(let y=0;y<16;y++)for(let x=0;x<16;x++){const k=C[y][x];if(M[k])p(x+4,y+4,M[k]);}p(18,5,'#facc15');p(19,4,'#fef08a');p(17,4,'#f97316');p(6,8,'#fb923c');p(5,7,'#dc2626');p(18,12,'#fb923c');p(19,13,'#facc15');outl(g.canvas,'#1c0a08');});
+m24(B.SNOWBALL,(p,ln,r,g)=>{r(7,6,10,12,'#cbd5e1');r(6,7,12,10,'#e2e8f0');r(7,7,9,9,'#f8fafc');r(8,7,5,4,'#ffffff');r(11,13,5,3,'#94a3b8');p(9,9,'#ffffff');p(10,8,'#ffffff');p(14,12,'#cbd5e1');outl(g.canvas,'#475569');});
 m24(B.TOTEM,(p,ln,r,g)=>{r(8,4,8,6,'#eab308');r(9,4,6,5,'#fef08a');r(8,9,8,1,'#b45309');p(9,7,'#10b981');p(10,7,'#4ade80');p(13,7,'#4ade80');p(14,7,'#10b981');r(11,8,2,2,'#ca8a04');r(4,9,16,3,'#eab308');r(4,9,16,1,'#fef08a');r(3,10,2,2,'#facc15');r(19,10,2,2,'#facc15');r(8,12,8,6,'#ca8a04');r(9,12,6,4,'#facc15');r(10,17,4,3,'#a16207');p(11,13,'#fef9c3');p(12,13,'#fef9c3');p(11,15,'#eab308');outl(g.canvas,'#3b1f04');});
 m24(B.SWEET_BERRIES,(p,ln,r,g)=>{r(9,5,6,2,'#22c55e');r(6,8,5,5,'#dc2626');r(12,9,5,5,'#ef4444');r(9,13,5,5,'#b91c1c');outl(g.canvas,'#450a0a');});
 m24(B.HEARTY_STEW,(p,ln,r,g)=>{for(let y=11;y<=18;y++)for(let x=5;x<=18;x++)if(Math.hypot((x-11.5)*.7,y-12)<6)p(x,y,'#78350f');r(6,9,12,3,'#b45309');r(8,9,3,2,'#dc2626');r(13,9,3,2,'#fde047');outl(g.canvas,'#271002');});
@@ -5493,6 +5505,7 @@ if(typeof MP!=='undefined'&&MP.isClient()&&!_invSaveT)_invSaveT=setTimeout(()=>{
 }
 function saveWorldState(){if(typeof MP!=='undefined'&&MP._suppressSave){if(typeof savePlayerInv==='function')savePlayerInv();return;}if(world&&world._isRemoteCopy&&typeof MP!=='undefined'&&!MP.isHost()){if(typeof savePlayerInv==='function')savePlayerInv();return;}if(typeof AUTO_BAK!=='undefined'&&AUTO_BAK.guardSave&&!AUTO_BAK.guardSave()){if(typeof savePlayerInv==='function')savePlayerInv();return;}
 if(!world||gameState==='title'||!SETTINGS.worldId||(typeof SPEC!=='undefined'&&SPEC.joinOnly))return;
+if(world.worldType==='bedwars'){savePlayerInv();return;}
 if(MP.isClient()){savePlayerInv();return;}
 savePlayerInv();if(typeof saveContainersNow==='function')saveContainersNow();
 if(world.dim==='overworld'||world.dim==='nether')_dimStore[world.dim]=_packDimState();
@@ -6370,7 +6383,7 @@ if(d.t==='dod'){SETTINGS.dropOnDeath=!!d.v;const od=document.getElementById('opt
 if(d.t==='summon'&&this.isHost()){if(MOB_STATS[d.k]){const sm=spawnMob(d.k,d.x,d.y,d.z);if(sm)sm.summoned=true;}return;}
 if(d.t==='pl_pull'){if(this.isHost()&&d.to!==MP_INST_ID){if(d.to&&this.sendTo)this.sendTo(d.to,d);else this.broadcast(d,conn?conn.peer:null);}if(d.to===MP_INST_ID){player.vel.x=d.vx;player.vel.y=Math.max(player.vel.y,d.vy);player.vel.z=d.vz;player.onGround=false;player.lassoSafeUntil=sharedUniforms.uTime.value+3.2;if(d.msg)showToast(d.msg);}return;}
 if(d.t==='pvp_hit'){if(this.isHost()&&d.to!==MP_INST_ID){if(d.to&&this.sendTo)this.sendTo(d.to,d);else this.broadcast(d,conn?conn.peer:null);}if(d.to===MP_INST_ID&&world&&world.worldType==='bedwars'&&typeof _bwCanTakePvp==='function'&&!_bwCanTakePvp(d.from))return;if(d.to===MP_INST_ID&&world&&world.worldType==='bedwars'&&typeof BW!=='undefined'){BW.lastAtk={id:d.from,name:d.fn||'Player',at:performance.now()};}if(d.to===MP_INST_ID&&(SETTINGS.friendlyFire||(world&&world.worldType==='bedwars'))&&isSurvMode()&&sharedUniforms.uTime.value>=(player.dodgeInvul||0)){let dmg=Math.max(1,Math.round(d.dmg||2));if(player.isBlocking){if(sharedUniforms.uTime.value-(player.blockStart||0)<=.42){audio.ironDoor();particles.spawn(player.pos.x,player.pos.y+1.2,player.pos.z,0xfacc15,14,4,true);MP.broadcast({t:'pvp_hit',to:d.from,from:MP_INST_ID,dmg:3,kx:-d.kx,kz:-d.kz,crit:true,fn:MP.name});showToast('🛡️ JUST PARRY!');return;}dmg=Math.max(1,Math.round(dmg*.3));audio.ironDoor();}player.vel.x+=(Number.isFinite(+d.kx)?+d.kx:0)*6;player.vel.z+=(Number.isFinite(+d.kz)?+d.kz:0)*6;player.vel.y=Math.max(player.vel.y,4);const _wh=player.hp;damagePlayer(dmg);if(_wh>0&&player.hp===player.maxHp){const km=`⚔️ ${d.fn||'Player'} が ${MP.name} を倒した！`;addChatMsg('',km,'#f87171');MP.broadcast({t:'chat',n:'',m:km});}}return;}
-if(d.t==='chakram'){if(typeof _ckSpawn==='function'&&CHAKRAM_CFG[d.id])_ckSpawn(d.id,d.ox,d.oy,d.oz,d.vx,d.vy,d.vz,true);if(this.isHost())this.broadcast(d,conn?conn.peer:null);return;}if(d.t==='proj'){if(d.k==='a')shootArrow(d.ox,d.oy,d.oz,d.vx,d.vy,d.vz,!!d.fp,d.dm||6,true,{kind:d.bk||'',flame:!!d.fl,punch:d.pn||0,charge:d.cg||0});else if(d.k==='f'&&typeof shootFireball==='function')shootFireball(d.ox,d.oy,d.oz,d.vx,d.vy,d.vz,true);if(this.isHost())this.broadcast(d,conn?conn.peer:null);return;}if(d.t==='bow_imp'&&this.isHost()){if(typeof _bowImpact==='function')_bowImpact({bKind:d.bk,charge:d.cg||0,bDone:false,_fromNet:true},d.x,d.y,d.z,null);return;}
+if(d.t==='chakram'){if(typeof _ckSpawn==='function'&&CHAKRAM_CFG[d.id])_ckSpawn(d.id,d.ox,d.oy,d.oz,d.vx,d.vy,d.vz,true);if(this.isHost())this.broadcast(d,conn?conn.peer:null);return;}if(d.t==='proj'){if(d.k==='a')shootArrow(d.ox,d.oy,d.oz,d.vx,d.vy,d.vz,!!d.fp,d.dm||6,true,{kind:d.bk||'',flame:!!d.fl,punch:d.pn||0,charge:d.cg||0});else if(d.k==='f'&&typeof shootFireball==='function')shootFireball(d.ox,d.oy,d.oz,d.vx,d.vy,d.vz,true);else if(d.k==='s'&&typeof shootSnowball==='function')shootSnowball(d.ox,d.oy,d.oz,d.vx,d.vy,d.vz,true);if(this.isHost())this.broadcast(d,conn?conn.peer:null);return;}if(d.t==='bow_imp'&&this.isHost()){if(typeof _bowImpact==='function')_bowImpact({bKind:d.bk,charge:d.cg||0,bDone:false,_fromNet:true},d.x,d.y,d.z,null);return;}
 if(d.t==='pk_state'){if(typeof PK!=='undefined'&&d.id&&d.id!==MP_INST_ID)PK.peers.set(d.id,d);if(this.isHost())this.broadcast(d,conn?conn.peer:null);return;}
 if(d.t==='pk_race'){if(typeof pkResetLocal==='function'){pkResetLocal(true,false);PK.cd=3.1;PK.cdGoT=0;audio.click(true);}if(this.isHost())this.broadcast(d,conn?conn.peer:null);return;}
 if(d.t&&d.t.startsWith('bw_')){if(typeof _bwOnNetMsg==='function')_bwOnNetMsg(d,conn);return;}
@@ -6500,6 +6513,76 @@ const _tntGeo=(()=>{const g=new THREE.BoxGeometry(.98,.98,.98),ua=g.attributes.u
 const fireballs=[],_fbRes=(()=>{const mkT=(fn)=>{const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');fn(g);const t=new THREE.CanvasTexture(c);t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.encoding=THREE.sRGBEncoding;return t;};const coreT=mkT(g=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){const d=Math.hypot(x-7.5,y-7.5),ed=x===0||y===0||x===15||y===15,cr=(x*5+y*3)%11===0;g.fillStyle=ed?'#2b110c':(d<3.0?'#fef9c3':(d<5.2?'#facc15':(cr?'#7c1d12':(d<7.1?'#f97316':'#b91c1c'))));g.fillRect(x,y,1,1);}}),shT=mkT(g=>{g.clearRect(0,0,16,16);for(let y=0;y<16;y++)for(let x=0;x<16;x++){const ed=x===0||y===0||x===15||y===15,m=Math.max(Math.abs(x-7.5),Math.abs(y-7.5));if(ed||m>5.6){g.fillStyle=((x+y)%2===0)?'rgba(251,146,60,.82)':'rgba(250,204,21,.62)';g.fillRect(x,y,1,1);}else if((x*3+y*7)%9===0){g.fillStyle='rgba(254,240,138,.55)';g.fillRect(x,y,1,1);}}}),finT=mkT(g=>{g.clearRect(0,0,16,16);for(let z=0;z<16;z++)for(let y=0;y<16;y++){const w=Math.max(0,(15-z)*.48),dy=Math.abs(y-7.5);if(dy<w+Math.sin(z*.9)*.9){g.fillStyle=z<4?'#fef9c3':(z<8?'#facc15':(z<12?'#f97316':'#dc2626'));g.fillRect(z,y,1,1);}}});return{coreG:new THREE.BoxGeometry(.34,.34,.34),coreM:new THREE.MeshBasicMaterial({map:coreT}),shG:new THREE.BoxGeometry(.47,.47,.47),shM:new THREE.MeshBasicMaterial({map:shT,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),finG:new THREE.PlaneGeometry(.72,.44),finM:new THREE.MeshBasicMaterial({map:finT,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,alphaTest:.15}),emG:new THREE.BoxGeometry(.09,.09,.09),emM1:new THREE.MeshBasicMaterial({color:0xfef08a}),emM2:new THREE.MeshBasicMaterial({color:0xf97316})};})();
 function shootFireball(ox,oy,oz,dx,dy,dz,fromNet=false){if(!fromNet&&MP.active())MP.broadcast({t:'proj',k:'f',ox,oy,oz,vx:dx,vy:dy,vz:dz});const grp=new THREE.Group(),core=new THREE.Mesh(_fbRes.coreG,_fbRes.coreM),sh=new THREE.Mesh(_fbRes.shG,_fbRes.shM),tail=new THREE.Group(),f1=new THREE.Mesh(_fbRes.finG,_fbRes.finM),f2=new THREE.Mesh(_fbRes.finG,_fbRes.finM);f1.position.z=-.36;f1.rotation.y=Math.PI/2;f2.position.z=-.36;f2.rotation.y=Math.PI/2;f2.rotation.x=Math.PI/2;tail.add(f1,f2);const ems=[];for(let k=0;k<4;k++){const em=new THREE.Mesh(_fbRes.emG,k%2===0?_fbRes.emM1:_fbRes.emM2);grp.add(em);ems.push(em);}grp.add(core,sh,tail);grp.position.set(ox,oy,oz);grp.lookAt(ox+dx,oy+dy,oz+dz);let pl=null;if(fireballs.filter(x=>x.pl).length<4){pl=new THREE.PointLight(0xff7b1c,2.8,9.5);pl.position.set(ox,oy,oz);scene.add(pl);}scene.add(grp);fireballs.push({mesh:grp,core,sh,tail,ems,pl,x:ox,y:oy,z:oz,vx:dx*26,vy:dy*26,vz:dz*26,age:0});audio.flint();particles.flame(ox,oy,oz,7,2.4);particles.smoke(ox,oy,oz,2,.5,0x3f3f46);if(typeof player!=='undefined'&&Math.hypot(player.pos.x-ox,player.pos.y+1.2-oy,player.pos.z-oz)<3)particles.shake(.09);}
 function updateFireballs(dt){for(let i=fireballs.length-1;i>=0;i--){const f=fireballs[i];f.age+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;f.mesh.position.set(f.x,f.y,f.z);f.mesh.lookAt(f.x+f.vx,f.y+f.vy,f.z+f.vz);if(f.core){f.core.rotation.x+=11*dt;f.core.rotation.y+=14*dt;}if(f.sh){f.sh.rotation.x-=9*dt;f.sh.rotation.z+=12*dt;const p=1+Math.sin(f.age*34)*.08;f.sh.scale.set(p,p,p);}if(f.tail){const flk=.85+Math.sin(f.age*42)*.18;f.tail.scale.set(1,1,flk);}if(f.ems){for(let k=0;k<f.ems.length;k++){const a=f.age*13+k*1.5708,r=.34+Math.sin(f.age*9+k)*.06;f.ems[k].position.set(Math.cos(a)*r,Math.sin(a)*r,Math.sin(a*2)*.12);f.ems[k].rotation.x+=10*dt;}}if(f.pl){f.pl.position.set(f.x,f.y,f.z);f.pl.intensity=2.4+Math.sin(f.age*28)*.55;}if(Math.random()<dt*55)particles.flame(f.x,f.y,f.z,1,.9);if(Math.random()<dt*26)particles.smoke(f.x,f.y,f.z,1,.45,0x3f3f46);let hit=false;if(typeof hitColossusPoint==='function'){const _bp=hitColossusPoint(f.x,f.y,f.z,.7);if(_bp){damageColossus(_bp,14,true);hit=true;}}if(!hit&&typeof hitIceBossPoint==='function'){const _ihf=hitIceBossPoint(f.x,f.y,f.z,.65);if(_ihf){damageIceBoss(_ihf,16,true,f.vx/26,f.vz/26);hit=true;}}if(!hit)for(const m of mobs)if(Math.abs(f.x-m.x)<m.st.w+.4&&f.y>=m.y&&f.y<=m.y+m.st.h+.3&&Math.abs(f.z-m.z)<m.st.w+.4){m.burnTime=5;hitMob(m,10,f.vx/26,f.vz/26,true);hit=true;break;}const bx=Math.floor(f.x),by=Math.floor(f.y),bz=Math.floor(f.z),b=world.getBlock(bx,by,bz);if(!hit&&ITEMS[b]&&ITEMS[b].solid){hit=true;if(world&&world.worldType==='bedwars'){for(let dy=-2;dy<=2;dy++)for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)if(dx*dx+dy*dy+dz*dz<=5){const tx=bx+dx,ty=by+dy,tz=bz+dz,tk=blockKey(tx,ty,tz),tb=world.getBlock(tx,ty,tz);if(tb!==B.AIR&&tb!==B.OBSIDIAN&&tb!==B.BEDROCK&&!isBed(tb)&&BW.placed.has(tk)){world.setBlock(tx,ty,tz,B.AIR);BW.placed.delete(tk);}}const pd=Math.hypot(player.pos.x-f.x,player.pos.y+1-f.y,player.pos.z-f.z);if(pd<5.5){const dl=Math.max(.2,pd);player.vel.x+=(player.pos.x-f.x)/dl*11;player.vel.z+=(player.pos.z-f.z)/dl*11;player.vel.y=Math.max(player.vel.y,6.5);damagePlayer(Math.max(2,Math.round((1-pd/5.5)*8)),null,'blast');}if(typeof _bwBlastBots==='function')_bwBlastBots(f.x,f.y,f.z,5.5,8);}else if(b===B.RUIN_ALTAR){if(typeof igniteRuinAltar==='function')igniteRuinAltar(bx,by,bz);}else if(b===B.TNT||b===B.MEGA_TNT){world.setBlock(bx,by,bz,B.AIR);spawnPrimedTNT(bx+.5,by+.5,bz+.5,.5,false,b===B.MEGA_TNT?2:1);}else{const px=Math.floor(f.x-f.vx*dt),py=Math.floor(f.y-f.vy*dt),pz=Math.floor(f.z-f.vz*dt);if(py>0&&py<CHUNK_HEIGHT&&world.getBlock(px,py,pz)===B.AIR)world.setBlock(px,py,pz,B.FIRE,0);}audio.boom();flushDirtyChunks();}if(hit||f.age>4){if(hit)particles.boom(f.x,f.y,f.z,.72,0xf97316);scene.remove(f.mesh);if(f.pl)scene.remove(f.pl);fireballs.splice(i,1);}}}
+const snowballs=[];
+const _sbRes={geo:new THREE.SphereGeometry(0.17,8,6),mat:new THREE.MeshBasicMaterial({color:0xf8fafc}),rimGeo:new THREE.SphereGeometry(0.21,8,6),rimMat:new THREE.MeshBasicMaterial({color:0xbae6fd,transparent:true,opacity:.35,depthWrite:false})};
+function shootSnowball(ox,oy,oz,dx,dy,dz,fromNet=false){
+  if(!fromNet&&typeof MP!=='undefined'&&MP.active())MP.broadcast({t:'proj',k:'s',ox,oy,oz,vx:dx,vy:dy,vz:dz});
+  const grp=new THREE.Group();
+  grp.add(new THREE.Mesh(_sbRes.geo,_sbRes.mat));
+  grp.add(new THREE.Mesh(_sbRes.rimGeo,_sbRes.rimMat));
+  grp.position.set(ox,oy,oz);
+  scene.add(grp);
+  const ln=Math.hypot(dx,dy,dz)||1,spd=24;
+  snowballs.push({x:ox,y:oy,z:oz,vx:(dx/ln)*spd,vy:(dy/ln)*spd+2.2,vz:(dz/ln)*spd,age:0,mesh:grp,fromLocal:!fromNet});
+  audio.play('sand','step');
+}
+function updateSnowballs(dt){
+  for(let i=snowballs.length-1;i>=0;i--){
+    const s=snowballs[i];
+    s.age+=dt;
+    s.vy-=18.5*dt;
+    s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;
+    s.mesh.position.set(s.x,s.y,s.z);
+    if(Math.random()<dt*26)particles.spawn(s.x,s.y,s.z,0xe0f2fe,1,0.5,true);
+    let hit=false;
+    const hlen=Math.max(0.1,Math.hypot(s.vx,s.vz)),kx=s.vx/hlen,kz=s.vz/hlen;
+    if(world&&world.worldType==='bedwars'&&typeof _bwHitBotsPoint==='function'&&s.fromLocal){
+      if(_bwHitBotsPoint(s.x,s.y,s.z,0.85,1,kx*1.45,kz*1.45,false,null)){
+        hit=true;
+        particles.spawn(s.x,s.y,s.z,0xf8fafc,10,3.2,true);
+        audio.play('sand','break');
+      }
+    }
+    if(!hit&&typeof MP!=='undefined'&&MP.active()&&s.fromLocal&&s.age>0.06){
+      for(const[rid,pr]of MP.remotes){
+        if(!pr||!pr.root)continue;
+        if(world&&world.worldType==='bedwars'&&typeof _bwCanHitRemote==='function'&&!_bwCanHitRemote(rid))continue;
+        const px=pr.root.position.x,py=pr.root.position.y,pz=pr.root.position.z;
+        if(Math.hypot(s.x-px,s.z-pz)<0.72&&s.y>=py-0.1&&s.y<=py+2.0){
+          hit=true;
+          pr.hurtT=0.22;
+          MP.broadcast({t:'pvp_hit',to:rid,from:MP_INST_ID,dmg:1,kx:kx*1.35,kz:kz*1.35,crit:false,fn:MP.name});
+          particles.spawn(s.x,s.y,s.z,0xf8fafc,10,3.2,true);
+          audio.play('sand','break');
+          break;
+        }
+      }
+    }
+    if(!hit){
+      for(const m of mobs){
+        if(Math.abs(s.x-m.x)<m.st.w+0.35&&s.y>=m.y&&s.y<=m.y+m.st.h+0.25&&Math.abs(s.z-m.z)<m.st.w+0.35){
+          hitMob(m,1,kx*1.2,kz*1.2,false);
+          hit=true;
+          particles.spawn(s.x,s.y,s.z,0xf8fafc,8,2.8,true);
+          audio.play('sand','break');
+          break;
+        }
+      }
+    }
+    if(!hit){
+      const bx=Math.floor(s.x),by=Math.floor(s.y),bz=Math.floor(s.z),b=world.getBlock(bx,by,bz);
+      if(b&&ITEMS[b]&&ITEMS[b].solid){
+        hit=true;
+        particles.spawn(s.x,s.y,s.z,0xf8fafc,8,2.6,true);
+        audio.play('sand','break');
+      }
+    }
+    if(hit||s.age>4.5||s.y<20){
+      scene.remove(s.mesh);
+      snowballs.splice(i,1);
+    }
+  }
+}
 const thrownTridents=[],lightningBolts=[];
 function spawnLightningAt(x,y,z,dmgAoE=8,fromNet=false){if(!fromNet&&MP.isHost())MP.broadcast({t:'lt',x,y,z,d:dmgAoE});const g=new THREE.Group(),b1=new THREE.MeshBasicMaterial({color:0xf8fafc,transparent:true,opacity:.98}),b2=new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.58,blending:THREE.AdditiveBlending,depthWrite:false});let lx=0,lz=0;for(let s=0;s<9;s++){const nx=s===0?0:(Math.random()-.5)*2.4,nz=s===0?0:(Math.random()-.5)*2.4,hS=5.8,m1=new THREE.Mesh(new THREE.BoxGeometry(.34,hS,.34),b1),m2=new THREE.Mesh(new THREE.BoxGeometry(1.05,hS,1.05),b2);m1.position.set((lx+nx)*.5,s*5.4+hS*.5,(lz+nz)*.5);m2.position.copy(m1.position);m1.rotation.z=(nx-lx)*.18;m1.rotation.x=(nz-lz)*.18;m2.rotation.copy(m1.rotation);g.add(m1,m2);if(s===2||s===4||s===6){const br=new THREE.Mesh(new THREE.BoxGeometry(.20,6.2,.20),b1),br2=new THREE.Mesh(new THREE.BoxGeometry(.55,6.2,.55),b2),sd=Math.random()<.5?-1:1;br.position.set(nx+sd*1.7,s*5.4-.8,nz+(Math.random()-.5));br.rotation.z=sd*.58;br2.position.copy(br.position);br2.rotation.copy(br.rotation);g.add(br,br2);}lx=nx;lz=nz;}g.position.set(x,y,z);const pl=null;scene.add(g);lightningBolts.push({g,pl,life:.42,max:.42,b1,b2});audio.boom();particles.ring(x,y+.12,z,0x7dd3fc,4.8,.38);particles.ring(x,y+.18,z,0xfef9c3,2.8,.28);particles.crit(x,y+.6,z,14,0x7dd3fc);particles.smoke(x,y+.2,z,7,.95,0x334155);if(typeof player!=='undefined'){const ld=Math.hypot(player.pos.x-x,player.pos.z-z);if(ld<32)particles.shake((1-ld/32)*1.1);}for(let j=mobs.length-1;j>=0;j--){const o=mobs[j],d=Math.hypot(o.x-x,o.z-z);if(d<4.2)hitMob(o,dmgAoE,(o.x-x)/Math.max(.1,d),(o.z-z)/Math.max(.1,d),true);}}
 function launchTrident(itemId,pwr=1){const isAb=itemId===B.ABYSS_TRIDENT,r=getPlayerLookRay(),d=r.dir,spd=isAb?38:32,g=new THREE.Group(),sp=new THREE.Group(),mS=new THREE.MeshLambertMaterial({color:isAb?0x0284c7:0x14b8a6,emissive:isAb?0x0369a1:0x0f766e,emissiveIntensity:.45}),mD=new THREE.MeshLambertMaterial({color:isAb?0x1e3a8a:0x0d9488}),mT=new THREE.MeshBasicMaterial({color:isAb?0xfacc15:0x99f6e4}),mP=new THREE.MeshBasicMaterial({color:isAb?0xe0f2fe:0xf0fdfa}),bx=(w,h,dp,m,x,y,z)=>{const ms=new THREE.Mesh(new THREE.BoxGeometry(w,h,dp),m);ms.position.set(x,y,z);sp.add(ms);};bx(.065,.065,1.45,mS,0,0,0);bx(.09,.09,.10,mT,0,0,-.72);bx(.085,.085,.08,mD,0,0,-.22);bx(.085,.085,.08,mD,0,0,.22);bx(.42,.08,.11,mT,0,0,.56);bx(.12,.12,.13,isAb?mP:mD,0,0,.56);bx(.06,.06,.34,mP,0,0,.80);bx(.035,.035,.16,mP,0,0,1.02);bx(.055,.055,.28,mP,-.17,0,.74);bx(.035,.035,.12,mP,-.17,0,.92);bx(.055,.055,.28,mP,.17,0,.74);bx(.035,.035,.12,mP,.17,0,.92);if(isAb){bx(.04,.20,.26,mT,-.23,0,.46);bx(.04,.20,.26,mT,.23,0,.46);}g.add(sp);g.position.set(r.origin.x+d.x*.7,r.origin.y+d.y*.7-.06,r.origin.z+d.z*.7);g.lookAt(g.position.x+d.x,g.position.y+d.y,g.position.z+d.z);let pl=null;if(thrownTridents.filter(x=>x.pl).length<2){pl=new THREE.PointLight(isAb?0x38bdf8:0x5eead4,isAb?2.5:1.6,7);pl.position.copy(g.position);scene.add(pl);}scene.add(g);const _tH=getActiveInvArray()[selectedSlot];thrownTridents.push({g,sp,pl,id:itemId,isAb,imp:getEnch(_tH,'impaling'),loy:getEnch(_tH,'loyalty'),x:g.position.x,y:g.position.y,z:g.position.z,vx:d.x*spd*(.7+pwr*.3),vy:d.y*spd*(.7+pwr*.3),vz:d.z*spd*(.7+pwr*.3),age:0,ret:false,hit:false});audio.bow();particles.ring(g.position.x,g.position.y,g.position.z,isAb?0x38bdf8:0x5eead4,1.35,.22,true);player.swingAnim=1;if(isSurvMode()){const h=inv[selectedSlot];if(h&&h.id===itemId&&_decDur(h)<=0){inv[selectedSlot]=null;audio.hurt();renderHotbar();}}}
@@ -7050,6 +7133,7 @@ if(false&&held&&held.id===B.SOUL_SCYTHE){lastPlaceTime=now;player.swingAnim=1;au
 if(false&&held&&held.id===B.WARPED_SPEAR){lastPlaceTime=now;player.swingAnim=1;const d=ray.dir;player.vel.set(d.x*22,Math.max(4,d.y*14),d.z*22);player.dodgeInvul=sharedUniforms.uTime.value+.45;audio.bow();particles.spawn(player.pos.x,player.pos.y+1,player.pos.z,0x14b8a6,16,4,true);for(let j=mobs.length-1;j>=0;j--){const o=mobs[j];if(Math.hypot(o.x-player.pos.x,o.z-player.pos.z)<4.5)hitMob(o,9,d.x,d.z,true);}showToast('⚡ 歪み突進！');return;}
 if(held&&held.id===B.NETHER_EYE){lastPlaceTime=now;if(world.dim!=='nether'){showToast('👁 ネザーで使うと最寄り要塞の方角が分かります！');return;}const best=world.getNearestNetherFort?world.getNearestNetherFort(player.pos.x,player.pos.z):null;if(!best){showToast('👁 周囲に要塞が見つかりません');return;}const dx=best.x-player.pos.x,dz=best.z-player.pos.z,d=Math.max(.1,best.d),dir=(Math.abs(dx)>Math.abs(dz)*.45?(dx>0?'東':'西'):'')+(Math.abs(dz)>Math.abs(dx)*.45?(dz>0?'南':'北'):'');for(let k=1;k<=8;k++)particles.spawn(player.pos.x+dx/d*k*1.15,player.pos.y+1.35+Math.sin(k*.6)*.2,player.pos.z+dz/d*k*1.15,k%2?0xc084fc:0xfacc15,2,.7,true);audio.portalIgnite();showToast(`👁 最寄り要塞まで ${Math.round(best.d)}m (${dir||'真下'})`);return;}
 if(held&&held.id===B.COLOSSUS_HAMMER&&now-lastPlaceTime>260){lastPlaceTime=now;if(player.sneaking)cycleHammerSkill();else if(typeof useHammerSkill==='function')useHammerSkill(ray);return;}if(target&&target.blockId===B.RUIN_ALTAR&&(!held||(held.id!==B.FLINT_AND_STEEL&&held.id!==B.FIRE_CHARGE))){lastPlaceTime=now;showToast('🔥 火打石と打ち金／ファイヤーチャージで着火するとボス戦開始！');return;}if(held&&held.id===B.CLOCK){lastPlaceTime=now;showToast(`⏰ Day ${SETTINGS.dayCount} — ${fmtClock(SETTINGS.timeOfDay)}`);return;}if(held&&held.id===B.XP_BOTTLE){lastPlaceTime=now;player.swingAnim=.9;gainXp(12+((Math.random()*9)|0));particles.magic(player.pos.x+ray.dir.x*1.1,player.pos.y+1.2+ray.dir.y*.8,player.pos.z+ray.dir.z*1.1,0xa3e635,14);audio.play('glass','break');if(isSurvMode()&&--held.count<=0){arr[selectedSlot]=null;renderHotbar();}return;}
+if(held&&held.id===B.SNOWBALL&&now-lastPlaceTime>210){lastPlaceTime=now;player.swingAnim=0.9;shootSnowball(ray.origin.x+ray.dir.x*.65,ray.origin.y-.08,ray.origin.z+ray.dir.z*.65,ray.dir.x,ray.dir.y,ray.dir.z,false);if(isSurvMode()){held.count--;if(held.count<=0)arr[selectedSlot]=null;renderHotbar();}return;}
 if(held&&held.id===B.FIRE_CHARGE&&!(target&&target.blockId===B.RUIN_ALTAR)&&!player.isGliding){lastPlaceTime=now;player.swingAnim=1;shootFireball(ray.origin.x+ray.dir.x*.7,ray.origin.y-.08,ray.origin.z+ray.dir.z*.7,ray.dir.x,ray.dir.y,ray.dir.z,false);if(isSurvMode()){held.count--;if(held.count<=0)arr[selectedSlot]=null;renderHotbar();}return;}
 if(held&&held.id===B.DUEL_SCROLL){lastPlaceTime=now;requestDuel(ray);return;}
 if(!player.sneaking&&typeof window._tryOpenTvFromRay==='function'&&window._tryOpenTvFromRay(ray,target)){mouse.right=false;lastPlaceTime=now;return;}
@@ -9110,7 +9194,7 @@ function animate(){
   fpsFrames++;fpsTimer+=dt;if(fpsTimer>=.5){currentFps=Math.round(fpsFrames/fpsTimer);fpsFrames=fpsTimer=0;const f=document.getElementById('hud-fps');if(f){f.textContent=`${currentFps} FPS`;f.style.color=currentFps>=45?'#4ade80':(currentFps>=28?'#fbbf24':'#f87171');}}
   if(gameState==='title'){const t=sharedUniforms.uTime.value*.16;camera.position.set(8+Math.cos(t)*24,86+Math.sin(t*1.2)*3,8+Math.sin(t)*24);camera.lookAt(8,66,8);vmGroup.visible=false;localPlayerRig.root.visible=false;updateAtmosphere(dt,camera.position,false,false);streamChunks();}
   else{
-    updateFurnaces(dt);if(typeof updateFrostIce==='function')updateFrostIce(dt);if(typeof updateFishing==='function')updateFishing(dt);if(typeof updateThrownPick==='function')updateThrownPick(dt);if(typeof updateChakrams==='function')updateChakrams(dt);updateDrops(dt,player.pos);if(typeof updateBowArrows==='function')updateBowArrows(dt);updateMobs(dt);if(typeof updateProjectiles==='function')updateProjectiles(dt);updateLeadRopes();updateLasso(dt);updatePrimedTNTs(dt);updateFireballs(dt);if(typeof updateTridents==='function'){updateTridents(dt);updateLightningBolts(dt);}updateBoats(dt);if(typeof updateBlockShips==='function')updateBlockShips(dt);MP.update(dt);
+    updateFurnaces(dt);if(typeof updateFrostIce==='function')updateFrostIce(dt);if(typeof updateFishing==='function')updateFishing(dt);if(typeof updateThrownPick==='function')updateThrownPick(dt);if(typeof updateChakrams==='function')updateChakrams(dt);updateDrops(dt,player.pos);if(typeof updateBowArrows==='function')updateBowArrows(dt);updateMobs(dt);if(typeof updateProjectiles==='function')updateProjectiles(dt);updateLeadRopes();updateLasso(dt);updatePrimedTNTs(dt);updateFireballs(dt);if(typeof updateSnowballs==='function')updateSnowballs(dt);if(typeof updateTridents==='function'){updateTridents(dt);updateLightningBolts(dt);}updateBoats(dt);if(typeof updateBlockShips==='function')updateBlockShips(dt);MP.update(dt);
     // Throttled separate water & lava ticks + frame-budgeted chunk rebuilding (zero lag!)
     if(world){
       const _envAuth=!(typeof MP!=='undefined'&&MP.isClient());
@@ -13472,6 +13556,58 @@ const BW_TEAMS_CFG={
 };
 const BW_DIA_GENS=[[-22,BW_Y+1,-22],[22,BW_Y+1,-22],[-22,BW_Y+1,22],[22,BW_Y+1,22]];
 const BW_EM_GENS=[[-4,BW_Y+1,0],[4,BW_Y+1,0]];
+const BW_SHOP_RANGE=4.6;
+const BW_MAP_ORDER=['classic','desert','ice','nether','sakura','amethyst'];
+const BW_MAPS={
+  classic:{
+    id:'classic',name:'クラシック空島',short:'空島',icon:'🏝',color:'#38bdf8',
+    lobbyFloor:B.QUARTZ_BLOCK,lobbyTrim:B.PRISMARINE,lobbyCore:B.EMERALD_BLOCK,
+    centerUnder:B.STONE_BRICKS,centerDeep:B.DEEPSLATE,centerCore:B.OBSIDIAN,centerTop:B.QUARTZ_BLOCK,centerMid:B.STONE_BRICKS,centerGem:B.EMERALD_BLOCK,centerPillar:B.QUARTZ_BLOCK,centerBand:B.GOLD_BLOCK,centerLamp:B.SEA_LANTERN,
+    diaUnder:B.DARK_PRISMARINE,diaDeep:B.DEEPSLATE,diaRim:B.PRISMARINE,diaTop:B.QUARTZ_BLOCK,diaGem:B.DIAMOND_BLOCK,diaPillar:B.QUARTZ_BLOCK,diaLamp:B.SEA_LANTERN,
+    islUnder:B.STONE_BRICKS,islDeep:B.DEEPSLATE,islCore:B.OBSIDIAN,islDeck:B.SMOOTH_STONE,islTop:B.QUARTZ_BLOCK,islFence:B.OAK_FENCE,islLamp:B.SEA_LANTERN,islArch:B.QUARTZ_BLOCK,
+    bridge:B.STONE_BRICKS
+  },
+  desert:{
+    id:'desert',name:'砂漠神殿',short:'砂漠',icon:'🏜',color:'#f59e0b',
+    lobbyFloor:B.SANDSTONE,lobbyTrim:B.TERRACOTTA,lobbyCore:B.GOLD_BLOCK,
+    centerUnder:B.SANDSTONE,centerDeep:B.TERRACOTTA,centerCore:B.BRICKS,centerTop:B.SAND,centerMid:B.SANDSTONE,centerGem:B.GOLD_BLOCK,centerPillar:B.SANDSTONE,centerBand:B.TERRACOTTA,centerLamp:B.GLOWSTONE,
+    diaUnder:B.TERRACOTTA,diaDeep:B.BRICKS,diaRim:B.SANDSTONE,diaTop:B.SAND,diaGem:B.DIAMOND_BLOCK,diaPillar:B.TERRACOTTA,diaLamp:B.GLOWSTONE,
+    islUnder:B.SANDSTONE,islDeep:B.TERRACOTTA,islCore:B.BRICKS,islDeck:B.SANDSTONE,islTop:B.SAND,islFence:B.OAK_FENCE,islLamp:B.GLOWSTONE,islArch:B.TERRACOTTA,
+    bridge:B.SANDSTONE
+  },
+  ice:{
+    id:'ice',name:'氷結要塞',short:'氷城',icon:'❄',color:'#7dd3fc',
+    lobbyFloor:B.SNOW,lobbyTrim:B.PACKED_ICE,lobbyCore:B.DIAMOND_BLOCK,
+    centerUnder:B.PACKED_ICE,centerDeep:B.ICE,centerCore:B.DEEPSLATE,centerTop:B.SNOW,centerMid:B.PACKED_ICE,centerGem:B.DIAMOND_BLOCK,centerPillar:B.PACKED_ICE,centerBand:B.ICE,centerLamp:B.SEA_LANTERN,
+    diaUnder:B.ICE,diaDeep:B.DEEPSLATE,diaRim:B.PACKED_ICE,diaTop:B.SNOW,diaGem:B.DIAMOND_BLOCK,diaPillar:B.ICE,diaLamp:B.SEA_LANTERN,
+    islUnder:B.PACKED_ICE,islDeep:B.ICE,islCore:B.STONE_BRICKS,islDeck:B.SPRUCE_PLANKS,islTop:B.SNOW,islFence:B.SPRUCE_LOG,islLamp:B.SEA_LANTERN,islArch:B.PACKED_ICE,
+    bridge:B.PACKED_ICE
+  },
+  nether:{
+    id:'nether',name:'ネザー城塞',short:'ネザー',icon:'🔥',color:'#ef4444',
+    lobbyFloor:B.BLACKSTONE,lobbyTrim:B.NETHER_BRICKS,lobbyCore:B.MAGMA_BLOCK,
+    centerUnder:B.NETHERRACK,centerDeep:B.BLACKSTONE,centerCore:B.OBSIDIAN,centerTop:B.NETHER_BRICKS,centerMid:B.GILDED_BLACKSTONE,centerGem:B.GOLD_BLOCK,centerPillar:B.BLACKSTONE,centerBand:B.MAGMA_BLOCK,centerLamp:B.GLOWSTONE,
+    diaUnder:B.BLACKSTONE,diaDeep:B.BASALT,diaRim:B.NETHER_BRICKS,diaTop:B.SOUL_SAND,diaGem:B.GILDED_BLACKSTONE,diaPillar:B.NETHER_BRICKS,diaLamp:B.GLOWSTONE,
+    islUnder:B.NETHERRACK,islDeep:B.BLACKSTONE,islCore:B.CRYING_OBSIDIAN,islDeck:B.BLACKSTONE,islTop:B.NETHER_BRICKS,islFence:B.BASALT,islLamp:B.GLOWSTONE,islArch:B.GILDED_BLACKSTONE,
+    bridge:B.NETHER_BRICKS
+  },
+  sakura:{
+    id:'sakura',name:'桜の聖域',short:'桜',icon:'🌸',color:'#f472b6',
+    lobbyFloor:B.BIRCH_PLANKS,lobbyTrim:B.CHERRY_PLANKS,lobbyCore:B.CHERRY_LEAVES,
+    centerUnder:B.STONE_BRICKS,centerDeep:B.STONE,centerCore:B.OBSIDIAN,centerTop:B.BIRCH_PLANKS,centerMid:B.CHERRY_PLANKS,centerGem:B.EMERALD_BLOCK,centerPillar:B.CHERRY_LOG,centerBand:B.CHERRY_LEAVES,centerLamp:B.LANTERN,
+    diaUnder:B.STONE_BRICKS,diaDeep:B.DEEPSLATE,diaRim:B.CHERRY_PLANKS,diaTop:B.QUARTZ_BLOCK,diaGem:B.DIAMOND_BLOCK,diaPillar:B.CHERRY_LOG,diaLamp:B.LANTERN,
+    islUnder:B.STONE,islDeep:B.STONE_BRICKS,islCore:B.CHERRY_LOG,islDeck:B.BIRCH_PLANKS,islTop:B.CHERRY_PLANKS,islFence:B.CHERRY_LOG,islLamp:B.LANTERN,islArch:B.CHERRY_LEAVES,
+    bridge:B.CHERRY_PLANKS
+  },
+  amethyst:{
+    id:'amethyst',name:'紫晶の空域',short:'紫晶',icon:'🔮',color:'#a855f7',
+    lobbyFloor:B.DEEPSLATE,lobbyTrim:B.AMETHYST_BLOCK,lobbyCore:B.CRYING_OBSIDIAN,
+    centerUnder:B.OBSIDIAN,centerDeep:B.DEEPSLATE,centerCore:B.CRYING_OBSIDIAN,centerTop:B.DEEPSLATE,centerMid:B.AMETHYST_BLOCK,centerGem:B.CRYING_OBSIDIAN,centerPillar:B.AMETHYST_BLOCK,centerBand:B.CRYING_OBSIDIAN,centerLamp:B.SEA_LANTERN,
+    diaUnder:B.OBSIDIAN,diaDeep:B.DEEPSLATE,diaRim:B.AMETHYST_BLOCK,diaTop:B.QUARTZ_BLOCK,diaGem:B.DIAMOND_BLOCK,diaPillar:B.AMETHYST_BLOCK,diaLamp:B.SEA_LANTERN,
+    islUnder:B.DEEPSLATE,islDeep:B.OBSIDIAN,islCore:B.CRYING_OBSIDIAN,islDeck:B.DEEPSLATE,islTop:B.QUARTZ_BLOCK,islFence:B.AMETHYST_BLOCK,islLamp:B.SEA_LANTERN,islArch:B.AMETHYST_BLOCK,
+    bridge:B.AMETHYST_BLOCK
+  }
+};
 const BW_BOT_PROFILES={
   easy:{level:'easy',label:'初級',speed:3.8,dmg:3,atkCd:1.2,comboCd:0.62,reach:2.75,strafeSpd:0.32,critChance:0.15,comboCap:2,bedBreakSec:3.2,bridgeCd:0.42,maxHp:16,aggroRange:8.5,weaponId:B.WOOD_SWORD},
   normal:{level:'normal',label:'普通',speed:4.8,dmg:5,atkCd:0.86,comboCd:0.44,reach:3.05,strafeSpd:0.56,critChance:0.38,comboCap:4,bedBreakSec:2.0,bridgeCd:0.24,maxHp:20,aggroRange:11.0,weaponId:B.STONE_SWORD},
@@ -13488,6 +13624,8 @@ const BW={
   idleT:0,
   _respawnSpec:false,
   _afkAuto:false,
+  mapId:'classic',
+  votes:{},
   botCount:0,
   botLevel:'normal',
   bots:[],
@@ -13556,6 +13694,7 @@ function _bwResetState(){
   BW.phase='lobby';BW.myTeam='red';BW.matchTime=0;BW.respawnT=0;BW.eliminated=false;
   BW.afk=false;BW.spec=false;BW.idleT=0;BW._respawnSpec=false;BW._afkAuto=false;
   BW.botCount=0;BW.botLevel='normal';
+  BW.mapId='classic';BW.votes={};
   BW.placed.clear();BW.playerTeams={};BW.playerMeta={};BW.lastAtk=null;BW.bannerT=0;
   BW.stats={kills:0,deaths:0,beds:0};
   BW.genT={iron:0,gold:0,dia:0,em:0};
@@ -13698,84 +13837,87 @@ function _bwFill(ch,bx,bz,x0,y0,z0,x1,y1,z1,id,m=0){
 function _bwPut(ch,bx,bz,x,y,z,id,m=0){const lx=x-bx,lz=z-bz;if(lx>=0&&lx<16&&lz>=0&&lz<16&&y>0&&y<CHUNK_HEIGHT)ch.set(lx,y,lz,id,m);}
 
 function genBedWarsChunk(w,ch,cx,cz,bx,bz){
-  // Void sky arena — nothing below Y=52
+  // Void sky arena themed by active voted map
+  const mp=BW_MAPS[BW.mapId]||BW_MAPS.classic;
   const fl=(x0,y0,z0,x1,y1,z1,id,m=0)=>_bwFill(ch,bx,bz,x0,y0,z0,x1,y1,z1,id,m);
   const p1=(x,y,z,id,m=0)=>_bwPut(ch,bx,bz,x,y,z,id,m);
   if(bx>68||bx+15<-68||bz>68||bz+15<-68)return;
 
-  // 0) Sky Waiting Lobby Platform (0, 104, 0) — open-top glass enclosure overlooking the entire arena
+  // 0) Sky Waiting Lobby Platform (0, 104, 0)
   if(bx<=12&&bx+15>=-12&&bz<=12&&bz+15>=-12){
-    fl(-10,BW_LOBBY_Y,-10,10,BW_LOBBY_Y,10,B.QUARTZ_BLOCK);
-    fl(-8,BW_LOBBY_Y,-8,8,BW_LOBBY_Y,8,B.PRISMARINE);
-    fl(-6,BW_LOBBY_Y,-6,6,BW_LOBBY_Y,6,B.QUARTZ_BLOCK);
-    fl(-2,BW_LOBBY_Y,-2,2,BW_LOBBY_Y,2,B.EMERALD_BLOCK);
-    p1(0,BW_LOBBY_Y,0,B.SEA_LANTERN);
-    // 4 Team color waiting corners
+    fl(-10,BW_LOBBY_Y,-10,10,BW_LOBBY_Y,10,mp.lobbyFloor);
+    fl(-8,BW_LOBBY_Y,-8,8,BW_LOBBY_Y,8,mp.lobbyTrim);
+    fl(-6,BW_LOBBY_Y,-6,6,BW_LOBBY_Y,6,mp.lobbyFloor);
+    fl(-2,BW_LOBBY_Y,-2,2,BW_LOBBY_Y,2,mp.lobbyCore);
+    p1(0,BW_LOBBY_Y,0,mp.centerLamp);
     fl(-9,BW_LOBBY_Y,-9,-6,BW_LOBBY_Y,-6,B.RED_WOOL);
     fl(6,BW_LOBBY_Y,-9,9,BW_LOBBY_Y,-6,B.YELLOW_WOOL);
     fl(-9,BW_LOBBY_Y,6,-6,BW_LOBBY_Y,9,B.GREEN_WOOL);
     fl(6,BW_LOBBY_Y,6,9,BW_LOBBY_Y,9,B.BLUE_WOOL);
-    // Sea lantern corner beacons on lobby rim
     for(const[lx,lz]of[[-10,-10],[10,-10],[-10,10],[10,10]]){
-      fl(lx,BW_LOBBY_Y+1,lz,lx,BW_LOBBY_Y+4,lz,B.QUARTZ_BLOCK);
-      p1(lx,BW_LOBBY_Y+4,lz,B.SEA_LANTERN);
+      fl(lx,BW_LOBBY_Y+1,lz,lx,BW_LOBBY_Y+4,lz,mp.lobbyFloor);
+      p1(lx,BW_LOBBY_Y+4,lz,mp.centerLamp);
     }
-    // 4-block reinforced glass railing walls (transparent view down to islands!)
     fl(-9,BW_LOBBY_Y+1,-10,9,BW_LOBBY_Y+3,-10,B.REINFORCED_GLASS);
     fl(-9,BW_LOBBY_Y+1,10,9,BW_LOBBY_Y+3,10,B.REINFORCED_GLASS);
     fl(-10,BW_LOBBY_Y+1,-9,-10,BW_LOBBY_Y+3,9,B.REINFORCED_GLASS);
     fl(10,BW_LOBBY_Y+1,-9,10,BW_LOBBY_Y+3,9,B.REINFORCED_GLASS);
-    // Top glowing trim
-    fl(-10,BW_LOBBY_Y+4,-10,10,BW_LOBBY_Y+4,-10,B.SMOOTH_STONE);
-    fl(-10,BW_LOBBY_Y+4,10,10,BW_LOBBY_Y+4,10,B.SMOOTH_STONE);
-    fl(-10,BW_LOBBY_Y+4,-10,-10,BW_LOBBY_Y+4,10,B.SMOOTH_STONE);
-    fl(10,BW_LOBBY_Y+4,-10,10,BW_LOBBY_Y+4,10,B.SMOOTH_STONE);
+    fl(-10,BW_LOBBY_Y+4,-10,10,BW_LOBBY_Y+4,-10,mp.lobbyTrim);
+    fl(-10,BW_LOBBY_Y+4,10,10,BW_LOBBY_Y+4,10,mp.lobbyTrim);
+    fl(-10,BW_LOBBY_Y+4,-10,-10,BW_LOBBY_Y+4,10,mp.lobbyTrim);
+    fl(10,BW_LOBBY_Y+4,-10,10,BW_LOBBY_Y+4,10,mp.lobbyTrim);
   }
 
   // 1) Grand Center Emerald Fortress Island (0, 64, 0)
   if(bx<=14&&bx+15>=-14&&bz<=14&&bz+15>=-14){
-    fl(-8,BW_Y-2,-8,8,BW_Y-2,8,B.STONE_BRICKS);
-    fl(-6,BW_Y-4,-6,6,BW_Y-3,6,B.DEEPSLATE);
-    fl(-4,BW_Y-6,-4,4,BW_Y-5,4,B.OBSIDIAN);
-    fl(-9,BW_Y-1,-9,9,BW_Y,9,B.STONE_BRICKS);
-    fl(-8,BW_Y,-8,8,BW_Y,8,B.QUARTZ_BLOCK);
-    fl(-5,BW_Y,-5,5,BW_Y,5,B.STONE_BRICKS);
-    fl(-2,BW_Y,-2,2,BW_Y,2,B.EMERALD_BLOCK);
-    p1(0,BW_Y,0,B.SEA_LANTERN);
-    // Corner glowing beacon towers + archways
+    fl(-8,BW_Y-2,-8,8,BW_Y-2,8,mp.centerUnder);
+    fl(-6,BW_Y-4,-6,6,BW_Y-3,6,mp.centerDeep);
+    fl(-4,BW_Y-6,-4,4,BW_Y-5,4,mp.centerCore);
+    fl(-9,BW_Y-1,-9,9,BW_Y,9,mp.centerUnder);
+    fl(-8,BW_Y,-8,8,BW_Y,8,mp.centerTop);
+    fl(-5,BW_Y,-5,5,BW_Y,5,mp.centerMid);
+    fl(-2,BW_Y,-2,2,BW_Y,2,mp.centerGem);
+    p1(0,BW_Y,0,mp.centerLamp);
     for(const[sx,sz]of[[-8,-8],[8,-8],[-8,8],[8,8]]){
-      fl(sx,BW_Y+1,sz,sx,BW_Y+7,sz,B.QUARTZ_BLOCK);
-      p1(sx,BW_Y+4,sz,B.GOLD_BLOCK);
-      p1(sx,BW_Y+8,sz,B.SEA_LANTERN);
+      fl(sx,BW_Y+1,sz,sx,BW_Y+7,sz,mp.centerPillar);
+      p1(sx,BW_Y+4,sz,mp.centerBand);
+      p1(sx,BW_Y+8,sz,mp.centerLamp);
     }
-    fl(-8,BW_Y+6,-8,8,BW_Y+6,-8,B.GOLD_BLOCK);
-    fl(-8,BW_Y+6,8,8,BW_Y+6,8,B.GOLD_BLOCK);
-    fl(-8,BW_Y+6,-8,-8,BW_Y+6,8,B.GOLD_BLOCK);
-    fl(8,BW_Y+6,-8,8,BW_Y+6,8,B.GOLD_BLOCK);
-    // Emerald generator pedestals
+    fl(-8,BW_Y+6,-8,8,BW_Y+6,-8,mp.centerBand);
+    fl(-8,BW_Y+6,8,8,BW_Y+6,8,mp.centerBand);
+    fl(-8,BW_Y+6,-8,-8,BW_Y+6,8,mp.centerBand);
+    fl(8,BW_Y+6,-8,8,BW_Y+6,8,mp.centerBand);
+    if(mp.id==='desert'){
+      for(const[cx1,cz1]of[[-6,-6],[6,-6],[-6,6],[6,6]])fl(cx1,BW_Y+1,cz1,cx1,BW_Y+3,cz1,B.CACTUS);
+    }else if(mp.id==='sakura'){
+      fl(-3,BW_Y+5,-3,3,BW_Y+6,3,B.CHERRY_LEAVES);
+    }else if(mp.id==='ice'){
+      for(const[ix,iz]of[[-5,0],[5,0],[0,-5],[0,5]])fl(ix,BW_Y+1,iz,ix,BW_Y+3,iz,B.ICE);
+    }else if(mp.id==='nether'){
+      for(const[nx,nz]of[[-6,0],[6,0],[0,-6],[0,6]])p1(nx,BW_Y,nz,B.MAGMA_BLOCK);
+    }
     for(const[gx,gy,gz]of BW_EM_GENS){
-      fl(gx-1,BW_Y,gz-1,gx+1,BW_Y,gz+1,B.EMERALD_BLOCK);
-      p1(gx,BW_Y,gz,B.SEA_LANTERN);
+      fl(gx-1,BW_Y,gz-1,gx+1,BW_Y,gz+1,mp.centerGem);
+      p1(gx,BW_Y,gz,mp.centerLamp);
     }
-    // Starter stepped bridge nubs facing each team
-    fl(-2,BW_Y,-12,2,BW_Y,-10,B.STONE_BRICKS);
-    fl(-2,BW_Y,10,2,BW_Y,12,B.STONE_BRICKS);
-    fl(-12,BW_Y,-2,-10,BW_Y,2,B.STONE_BRICKS);
-    fl(10,BW_Y,-2,12,BW_Y,2,B.STONE_BRICKS);
+    fl(-2,BW_Y,-12,2,BW_Y,-10,mp.bridge);
+    fl(-2,BW_Y,10,2,BW_Y,12,mp.bridge);
+    fl(-12,BW_Y,-2,-10,BW_Y,2,mp.bridge);
+    fl(10,BW_Y,-2,12,BW_Y,2,mp.bridge);
   }
 
   // 2) 4 Diamond Shrine Islands (±22, 64, ±22)
   for(const[dx,dy,dz]of BW_DIA_GENS){
     if(bx>dx+8||bx+15<dx-8||bz>dz+8||bz+15<dz-8)continue;
-    fl(dx-4,BW_Y-3,dz-4,dx+4,BW_Y-2,dz+4,B.DARK_PRISMARINE);
-    fl(dx-2,BW_Y-5,dz-2,dx+2,BW_Y-4,dz+2,B.DEEPSLATE);
-    fl(dx-4,BW_Y-1,dz-4,dx+4,BW_Y,dz+4,B.PRISMARINE);
-    fl(dx-3,BW_Y,dz-3,dx+3,BW_Y,dz+3,B.QUARTZ_BLOCK);
-    fl(dx-1,BW_Y,dz-1,dx+1,BW_Y,dz+1,B.DIAMOND_BLOCK);
-    p1(dx,BW_Y,dz,B.SEA_LANTERN);
+    fl(dx-4,BW_Y-3,dz-4,dx+4,BW_Y-2,dz+4,mp.diaUnder);
+    fl(dx-2,BW_Y-5,dz-2,dx+2,BW_Y-4,dz+2,mp.diaDeep);
+    fl(dx-4,BW_Y-1,dz-4,dx+4,BW_Y,dz+4,mp.diaRim);
+    fl(dx-3,BW_Y,dz-3,dx+3,BW_Y,dz+3,mp.diaTop);
+    fl(dx-1,BW_Y,dz-1,dx+1,BW_Y,dz+1,mp.diaGem);
+    p1(dx,BW_Y,dz,mp.diaLamp);
     for(const[px,pz]of[[-3,-3],[3,-3],[-3,3],[3,3]]){
-      fl(dx+px,BW_Y+1,dz+pz,dx+px,BW_Y+3,dz+pz,B.QUARTZ_BLOCK);
-      p1(dx+px,BW_Y+4,dz+pz,B.SEA_LANTERN);
+      fl(dx+px,BW_Y+1,dz+pz,dx+px,BW_Y+3,dz+pz,mp.diaPillar);
+      p1(dx+px,BW_Y+4,dz+pz,mp.diaLamp);
     }
   }
 
@@ -13783,40 +13925,33 @@ function genBedWarsChunk(w,ch,cx,cz,bx,bz){
   for(const tid of BW_TEAM_ORDER){
     const tc=BW_TEAMS_CFG[tid],cx0=tc.cx,cz0=tc.cz;
     if(bx>cx0+12||bx+15<cx0-12||bz>cz0+12||bz+15<cz0-12)continue;
-    // Tapered floating rock underside
-    fl(cx0-6,BW_Y-2,cz0-6,cx0+6,BW_Y-2,cz0+6,B.STONE_BRICKS);
-    fl(cx0-4,BW_Y-4,cz0-4,cx0+4,BW_Y-3,cz0+4,B.DEEPSLATE);
-    fl(cx0-2,BW_Y-6,cz0-2,cx0+2,BW_Y-5,cz0+2,B.OBSIDIAN);
-    // Main deck
-    fl(cx0-6,BW_Y-1,cz0-6,cx0+6,BW_Y,cz0+6,B.SMOOTH_STONE);
-    fl(cx0-5,BW_Y,cz0-5,cx0+5,BW_Y,cz0+5,B.QUARTZ_BLOCK);
-    // Team wool perimeter trim
+    fl(cx0-6,BW_Y-2,cz0-6,cx0+6,BW_Y-2,cz0+6,mp.islUnder);
+    fl(cx0-4,BW_Y-4,cz0-4,cx0+4,BW_Y-3,cz0+4,mp.islDeep);
+    fl(cx0-2,BW_Y-6,cz0-2,cx0+2,BW_Y-5,cz0+2,mp.islCore);
+    fl(cx0-6,BW_Y-1,cz0-6,cx0+6,BW_Y,cz0+6,mp.islDeck);
+    fl(cx0-5,BW_Y,cz0-5,cx0+5,BW_Y,cz0+5,mp.islTop);
     fl(cx0-6,BW_Y,cz0-6,cx0+6,BW_Y,cz0-6,tc.wool);
     fl(cx0-6,BW_Y,cz0+6,cx0+6,BW_Y,cz0+6,tc.wool);
     fl(cx0-6,BW_Y,cz0-6,cx0-6,BW_Y,cz0+6,tc.wool);
     fl(cx0+6,BW_Y,cz0-6,cx0+6,BW_Y,cz0+6,tc.wool);
-    // Forge pit floor
     const[fx,fy,fz]=tc.forge;
     fl(fx-1,BW_Y,fz-1,fx+1,BW_Y,fz+1,B.IRON_BLOCK);
     p1(fx,BW_Y,fz,B.GOLD_BLOCK);
-    // Corner lamp posts
     for(const[ox,oz]of[[-5,-5],[5,-5],[-5,5],[5,5]]){
-      fl(cx0+ox,BW_Y+1,cz0+oz,cx0+ox,BW_Y+3,cz0+oz,B.OAK_FENCE);
-      p1(cx0+ox,BW_Y+4,cz0+oz,B.SEA_LANTERN);
+      fl(cx0+ox,BW_Y+1,cz0+oz,cx0+ox,BW_Y+3,cz0+oz,mp.islFence);
+      p1(cx0+ox,BW_Y+4,cz0+oz,mp.islLamp);
     }
-    // Shopkeeper pedestal (cyan/emerald) & Upgrade pedestal (gold/diamond)
     const[sx,sy,sz]=tc.shop,[ux,uy,uz]=tc.upg;
     p1(sx,sy,sz,B.EMERALD_BLOCK);p1(sx,sy+1,sz,B.SEA_LANTERN);
     p1(ux,uy,uz,B.DIAMOND_BLOCK);p1(ux,uy+1,uz,B.GOLD_BLOCK);
-    // Covered team bed alcove arch behind bed
     const[bfx,bfy,bfz]=tc.bedFoot,[bhx,bhy,bhz]=tc.bedHead;
     if(tc.id==='red'||tc.id==='blue'){
       const bzBack=tc.id==='red'?cz0-6:cz0+6;
-      fl(cx0-3,BW_Y+1,bzBack,cx0+3,BW_Y+4,bzBack,B.QUARTZ_BLOCK);
+      fl(cx0-3,BW_Y+1,bzBack,cx0+3,BW_Y+4,bzBack,mp.islArch);
       fl(cx0-2,BW_Y+4,cz0+(tc.id==='red'?-5:5),cx0+2,BW_Y+4,bzBack,tc.wool);
     }else{
       const bxBack=tc.id==='green'?cx0-6:cx0+6;
-      fl(bxBack,BW_Y+1,cz0-3,bxBack,BW_Y+4,cz0+3,B.QUARTZ_BLOCK);
+      fl(bxBack,BW_Y+1,cz0-3,bxBack,BW_Y+4,cz0+3,mp.islArch);
       fl(cx0+(tc.id==='green'?-5:5),BW_Y+4,cz0-2,bxBack,BW_Y+4,cz0+2,tc.wool);
     }
     // Team-colored bed (color encoded in metadata bits 2-5!)
@@ -13926,8 +14061,88 @@ function _bwGiveStarterKit(keepPermanent=false){
   renderHotbar();renderVitals();
 }
 
-function _bwOnEnterWorld(meta){
+function _bwGetVoteCounts(){
+  const cnt={};for(const id of BW_MAP_ORDER)cnt[id]=0;
+  for(const[,mid]of Object.entries(BW.votes||{}))if(cnt[mid]!==undefined)cnt[mid]++;
+  return cnt;
+}
+function _bwGetWinningMap(){
+  const cnt=_bwGetVoteCounts();
+  let best=BW.mapId&&BW_MAPS[BW.mapId]?BW.mapId:'classic',bestV=-1;
+  for(const id of BW_MAP_ORDER){
+    const v=cnt[id]||0;
+    if(v>bestV){bestV=v;best=id;}
+  }
+  return best;
+}
+function _bwVoteMap(mapId,fromNet=false){
+  if(!BW_MAPS[mapId])return false;
+  if(BW.phase!=='lobby'){showToast('ロビーでのみ投票できます');return false;}
+  const myId=typeof MP_INST_ID!=='undefined'?MP_INST_ID:'local';
+  if(!BW.votes)BW.votes={};
+  BW.votes[myId]=mapId;
+  const win=_bwGetWinningMap();
+  if(!fromNet&&typeof MP!=='undefined'&&MP.active())MP.broadcast({t:'bw_map_vote',id:myId,mapId});
+  if(win!==BW.mapId&&!MP.isClient()){
+    _bwRebuildArena(win);
+    if(typeof MP!=='undefined'&&MP.isHost())MP.broadcast({t:'bw_state',snap:_bwPackSnap()});
+  }else if(win!==BW.mapId&&MP.isClient()){
+    _bwRebuildArena(win);
+  }
+  showToast(BW_MAPS[mapId].icon+' '+BW_MAPS[mapId].name+' に投票しました');
+  _bwRenderHud();
+  return true;
+}
+function _bwClearEntities(){
+  if(typeof drops!=='undefined'){while(drops.length){const d=drops.pop();if(d&&d.mesh)scene.remove(d.mesh);if(d&&d.own&&d.mesh&&d.mesh.geometry)d.mesh.geometry.dispose();}}
+  if(typeof primedTNTs!=='undefined'){while(primedTNTs.length){const t=primedTNTs.pop();if(t&&t.mesh)scene.remove(t.mesh);}}
+  if(typeof fireballs!=='undefined'){while(fireballs.length){const f=fireballs.pop();if(f&&f.mesh)scene.remove(f.mesh);if(f&&f.pl)scene.remove(f.pl);}}
+  if(typeof snowballs!=='undefined'){while(snowballs.length){const s=snowballs.pop();if(s&&s.mesh)scene.remove(s.mesh);}}
+}
+function _bwRebuildArena(mapId){
+  if(!world||world.worldType!=='bedwars')return false;
+  const target=BW_MAPS[mapId]?mapId:(BW_MAPS[BW.mapId]?BW.mapId:'classic');
+  BW.mapId=target;
+  BW.placed.clear();
+  world.modified.clear();
+  world.tickBlocks.clear();
+  world.rsTimers.clear();
+  world.furnaces.clear();
+  world.chests.clear();
+  world.dispensers.clear();
+  _bwClearEntities();
+  for(const ch of world.chunks.values()){
+    for(const k of['solid','foliage','translucent','water','lava','portal']){
+      if(ch.meshes&&ch.meshes[k]){scene.remove(ch.meshes[k]);ch.meshes[k].geometry.dispose();ch.meshes[k]=null;}
+    }
+  }
+  world.chunks.clear();
+  world.dirtyChunks.clear();
+  world.lightDirtyChunks.clear();
+  for(const tid of BW_TEAM_ORDER){
+    if(!BW.teams[tid])BW.teams[tid]=_bwMakeTeamState(tid);
+    BW.teams[tid].bedAlive=true;
+    BW.teams[tid].eliminated=false;
+  }
+  const built=[];
+  for(let cz=-4;cz<=4;cz++)for(let cx=-4;cx<=4;cx++){
+    built.push(world.generateChunk(cx,cz));
+  }
+  world.relightBatch(built);
+  for(const ch of built){
+    buildChunkMeshes(world,ch,materials,scene);
+    ch.meshDirty=false;
+    world.dirtyChunks.delete(ch);
+  }
+  if(typeof mining!=='undefined'){mining.prog=0;mining.key='';}
+  if(typeof crackMesh!=='undefined'&&crackMesh)crackMesh.visible=false;
+  const mbw=document.getElementById('mine-bar-wrap');if(mbw)mbw.classList.remove('active');
   _bwBuildFx();
+  return true;
+}
+function _bwOnEnterWorld(meta){
+  if(BW.phase==='lobby')_bwRebuildArena(BW.mapId);
+  else _bwBuildFx();
   const sp=BW.phase==='lobby'?BW_LOBBY_SPAWN:_bwGetTeamSpawn(BW.myTeam);
   player.pos.set(sp[0],sp[1],sp[2]);
   player.spawnPos.copy(player.pos);
@@ -14220,6 +14435,39 @@ function _bwBlastBots(bx,by,bz,radius,maxDmg){
   }
 }
 
+function _bwFindBedBlocker(bot,tid){
+  const tc=BW_TEAMS_CFG[tid];if(!tc||!world)return null;
+  const ex=bot.x,ey=bot.y+1.25,ez=bot.z;
+  const targets=[
+    [tc.bedFoot[0]+0.5,tc.bedFoot[1]+0.35,tc.bedFoot[2]+0.5],
+    [tc.bedHead[0]+0.5,tc.bedHead[1]+0.35,tc.bedHead[2]+0.5]
+  ];
+  let bestBlocker=null;
+  for(const[tx,ty,tz]of targets){
+    const dx=tx-ex,dy=ty-ey,dz=tz-ez,dist=Math.hypot(dx,dy,dz);
+    if(dist<0.05)return null;
+    const steps=Math.ceil(dist/0.22);
+    let hit=null;
+    for(let i=1;i<=steps;i++){
+      const t=i/steps;
+      const sx=Math.floor(ex+dx*t),sy=Math.floor(ey+dy*t),sz=Math.floor(ez+dz*t);
+      if((sx===tc.bedFoot[0]&&sy===tc.bedFoot[1]&&sz===tc.bedFoot[2])||(sx===tc.bedHead[0]&&sy===tc.bedHead[1]&&sz===tc.bedHead[2]))break;
+      const bid=world.getBlock(sx,sy,sz);
+      if(bid&&ITEMS[bid]&&ITEMS[bid].solid&&!isBed(bid)){
+        hit={x:sx,y:sy,z:sz,bid,placed:BW.placed.has(blockKey(sx,sy,sz))};
+        break;
+      }
+    }
+    if(!hit)return null;
+    if(!bestBlocker||(hit.placed&&!bestBlocker.placed))bestBlocker=hit;
+  }
+  return bestBlocker;
+}
+function _bwBlockDigSec(bid,level){
+  const h=(ITEMS[bid]&&ITEMS[bid].hardness)||1.2;
+  const spd=level==='hard'?1.55:(level==='normal'?1.15:0.82);
+  return Math.max(0.42,Math.min(8.0,h/spd));
+}
 function _bwBotSolid(wx,wy,wz){
   if(!world)return false;
   const b=world.getBlock(Math.floor(wx),Math.floor(wy),Math.floor(wz));
@@ -14363,19 +14611,47 @@ function _bwTickBots(dt,tNow){
           if(b.comboCount>=2)particles.spawn(nearEnemy.bot.x,nearEnemy.bot.y+1.15,nearEnemy.bot.z,0xfacc15,8,3.2,true);
         }
       }
-    }else if(tgtBedTid&&tgtBedDist<2.95){
-      // Break enemy bed
+    }else if(tgtBedTid&&tgtBedDist<3.35){
       const tc=BW_TEAMS_CFG[tgtBedTid];
-      b.yaw=Math.atan2(-((tc.bedFoot[0]+tc.bedHead[0])*.5+.5-b.x),-((tc.bedFoot[2]+tc.bedHead[2])*.5+.5-b.z));
-      b.swingT=Math.max(b.swingT,0.72);
-      b.bedDigT+=dt;
-      moveX=0;moveZ=0;
-      if(b.bedDigT>=prof.bedBreakSec){
+      const blocker=_bwFindBedBlocker(b,tgtBedTid);
+      if(blocker){
         b.bedDigT=0;
-        _bwApplyBedBreak(tgtBedTid,b.name,false);
+        b.yaw=Math.atan2(-(blocker.x+0.5-b.x),-(blocker.z+0.5-b.z));
+        if(blocker.placed){
+          b.swingT=Math.max(b.swingT,0.82);
+          moveX=0;moveZ=0;
+          const bKey=blockKey(blocker.x,blocker.y,blocker.z);
+          if(b._digKey!==bKey){b._digKey=bKey;b.wallDigT=0;}
+          b.wallDigT=(b.wallDigT||0)+dt;
+          if(Math.random()<dt*9)particles.spawn(blocker.x+0.5,blocker.y+0.5,blocker.z+0.5,particles.colorOf(blocker.bid),2,1.9);
+          if(b.wallDigT>=_bwBlockDigSec(blocker.bid,b.level)){
+            world.setBlock(blocker.x,blocker.y,blocker.z,B.AIR,0,true,true);
+            _bwOnBlockBroken(bKey);
+            particles.spawn(blocker.x+0.5,blocker.y+0.5,blocker.z+0.5,particles.colorOf(blocker.bid),9,3.0);
+            audio.play((ITEMS[blocker.bid]&&ITEMS[blocker.bid].sound)||'stone','break');
+            dirtyFlushed=true;
+            b.wallDigT=0;b._digKey='';
+          }
+        }else{
+          const tx=(tc.bedFoot[0]+tc.bedHead[0])*0.5+0.5-b.x,tz=(tc.bedFoot[2]+tc.bedHead[2])*0.5+0.5-b.z;
+          const tl=Math.hypot(tx,tz)||1;
+          moveX=(-tz/tl)*b.strafeDir;moveZ=(tx/tl)*b.strafeDir;
+          b.wallDigT=0;b._digKey='';
+        }
+      }else{
+        b.wallDigT=0;b._digKey='';
+        b.yaw=Math.atan2(-((tc.bedFoot[0]+tc.bedHead[0])*.5+.5-b.x),-((tc.bedFoot[2]+tc.bedHead[2])*.5+.5-b.z));
+        b.swingT=Math.max(b.swingT,0.72);
+        b.bedDigT+=dt;
+        moveX=0;moveZ=0;
+        if(b.bedDigT>=prof.bedBreakSec){
+          b.bedDigT=0;
+          _bwApplyBedBreak(tgtBedTid,b.name,false);
+        }
       }
     }else{
       b.bedDigT=Math.max(0,b.bedDigT-dt);
+      b.wallDigT=Math.max(0,(b.wallDigT||0)-dt);
     }
 
     // Sky bridging & edge wait
@@ -14402,11 +14678,18 @@ function _bwTickBots(dt,tNow){
       if(_bwBotSolid(b.x+moveX*0.58,b.y+0.35,b.z+moveZ*0.58)){
         if(!_bwBotSolid(b.x+moveX*0.58,b.y+1.35,b.z+moveZ*0.58)&&!_bwBotSolid(b.x+moveX*0.58,b.y+2.2,b.z+moveZ*0.58)){
           b.vy=7.4;b.onGround=false;
-        }else if(BW.placed.has(blockKey(wx,wy,wz))&&b.atkCd<=0){
-          world.setBlock(wx,wy,wz,B.AIR,0,true,true);
-          _bwOnBlockBroken(blockKey(wx,wy,wz));
-          dirtyFlushed=true;
-          b.atkCd=0.35;b.swingT=0.8;
+        }else if(BW.placed.has(blockKey(wx,wy,wz))){
+          const _wk=blockKey(wx,wy,wz),_wb=world.getBlock(wx,wy,wz);
+          if(b._digKey!==_wk){b._digKey=_wk;b.wallDigT=0;}
+          b.wallDigT=(b.wallDigT||0)+dt;
+          b.swingT=Math.max(b.swingT,0.78);
+          if(b.wallDigT>=_bwBlockDigSec(_wb,b.level)){
+            world.setBlock(wx,wy,wz,B.AIR,0,true,true);
+            _bwOnBlockBroken(_wk);
+            particles.spawn(wx+0.5,wy+0.5,wz+0.5,particles.colorOf(_wb),8,2.8);
+            dirtyFlushed=true;
+            b.wallDigT=0;b._digKey='';
+          }
         }
       }
     }
@@ -14448,11 +14731,13 @@ function _bwTickBots(dt,tNow){
 }
 
 function _bwPackSnap(){
-  return{phase:BW.phase,matchTime:BW.matchTime,botCount:BW.botCount,botLevel:BW.botLevel,teams:JSON.parse(JSON.stringify(BW.teams)),playerTeams:{...BW.playerTeams},playerMeta:JSON.parse(JSON.stringify(BW.playerMeta)),placed:Array.from(BW.placed).slice(-4000)};
+  return{phase:BW.phase,mapId:BW.mapId,votes:{...(BW.votes||{})},matchTime:BW.matchTime,botCount:BW.botCount,botLevel:BW.botLevel,teams:JSON.parse(JSON.stringify(BW.teams)),playerTeams:{...BW.playerTeams},playerMeta:JSON.parse(JSON.stringify(BW.playerMeta)),placed:Array.from(BW.placed).slice(-4000)};
 }
 function _bwApplySnap(sn){
   if(!sn)return;
   if(sn.phase)BW.phase=sn.phase;
+  if(sn.votes&&typeof sn.votes==='object')BW.votes={...sn.votes};
+  if(sn.mapId&&BW_MAPS[sn.mapId]&&sn.mapId!==BW.mapId)_bwRebuildArena(sn.mapId);
   if(typeof sn.botCount==='number')BW.botCount=Math.max(0,Math.min(3,sn.botCount|0));
   if(sn.botLevel&&BW_BOT_PROFILES[sn.botLevel])BW.botLevel=sn.botLevel;
   if(BW._lobbyLabel)BW._lobbyLabel.visible=BW.phase==='lobby';
@@ -14510,10 +14795,23 @@ function _bwOnNetMsg(d,conn){
     if(MP.isHost())MP.broadcast({t:'bw_state',snap:_bwPackSnap()});
     _bwRenderHud();return;
   }
+  if(d.t==='bw_map_vote'){
+    if(d.id&&BW_MAPS[d.mapId]){
+      if(!BW.votes)BW.votes={};
+      BW.votes[d.id]=d.mapId;
+      const win=_bwGetWinningMap();
+      if(BW.phase==='lobby'&&win!==BW.mapId)_bwRebuildArena(win);
+      if(MP.isHost())MP.broadcast(d,conn?conn.peer:null);
+      _bwRenderHud();
+    }
+    return;
+  }
   if(d.t==='bw_start'){
     BW.phase='active';BW.matchTime=0;
     if(typeof d.botCount==='number')BW.botCount=Math.max(0,Math.min(3,d.botCount|0));
     if(d.botLevel&&BW_BOT_PROFILES[d.botLevel])BW.botLevel=d.botLevel;
+    if(d.mapId&&BW_MAPS[d.mapId])BW.mapId=d.mapId;
+    _bwRebuildArena(BW.mapId);
     if(BW._lobbyLabel)BW._lobbyLabel.visible=false;
     if(!BW.spec&&!BW.afk){
       const tc=BW_TEAMS_CFG[BW.myTeam]||BW_TEAMS_CFG.red;
@@ -14592,19 +14890,26 @@ function _bwStartMatch(forceDev=false){
     _bwRenderHud();
     return false;
   }
-  BW.phase='active';BW.matchTime=0;
+  const winMap=_bwGetWinningMap();
+  BW.phase='active';BW.matchTime=0;BW.respawnT=0;BW.eliminated=false;
+  BW.stats={kills:0,deaths:0,beds:0};
+  BW.genT={iron:0,gold:0,dia:0,em:0};
+  BW.lastAtk=null;
+  _bwClearBots();
+  _bwRebuildArena(winMap);
   if(BW._lobbyLabel)BW._lobbyLabel.visible=false;
   _bwSpawnBots();
   if(!BW.spec&&!BW.afk){
     const tc=BW_TEAMS_CFG[BW.myTeam]||BW_TEAMS_CFG.red;
-    player.pos.set(tc.spawn[0],tc.spawn[1],tc.spawn[2]);player.spawnPos.copy(player.pos);player.yaw=tc.yaw;player.pitch=-0.04;player.vel.set(0,0,0);player.fallPeakY=tc.spawn[1];
+    player.pos.set(tc.spawn[0],tc.spawn[1],tc.spawn[2]);player.spawnPos.copy(player.pos);player.hp=player.maxHp;player.hunger=player.maxHunger;player.yaw=tc.yaw;player.pitch=-0.04;player.vel.set(0,0,0);player.fallPeakY=tc.spawn[1];
     _bwGiveStarterKit(false);
   }else{
     _bwClearInv();
   }
-  _bwShowBanner('試合開始！','敵チームのベッドを破壊して勝利しよう！','#4ade80',3.0);
+  const mpInfo=BW_MAPS[winMap]||BW_MAPS.classic;
+  _bwShowBanner('試合開始！ '+mpInfo.icon+' '+mpInfo.name,'敵チームのベッドを破壊して勝利しよう！','#4ade80',3.0);
   audio.morning();
-  if(typeof MP!=='undefined'&&MP.active())MP.broadcast({t:'bw_start',botCount:BW.botCount,botLevel:BW.botLevel});
+  if(typeof MP!=='undefined'&&MP.active())MP.broadcast({t:'bw_start',botCount:BW.botCount,botLevel:BW.botLevel,mapId:winMap});
   _bwRenderHud();
   if(!forceDev&&!IS_MOBILE_ACTIVE&&gameState==='playing')requestLock();
   return true;
@@ -14612,24 +14917,16 @@ function _bwStartMatch(forceDev=false){
 
 function _bwResetWorldLocal(fromNet=false){
   _bwClearBots();
-  for(const k of Array.from(BW.placed)){
-    const[x,y,z]=k.split(',').map(Number);
-    world.setBlock(x,y,z,B.AIR,0,true,true);
-  }
-  BW.placed.clear();
+  BW.votes={};
   BW.phase='lobby';BW.matchTime=0;BW.respawnT=0;BW.eliminated=false;
   BW.afk=false;BW.spec=false;BW.idleT=0;BW._respawnSpec=false;BW._afkAuto=false;
   BW.stats={kills:0,deaths:0,beds:0};
-  if(BW._lobbyLabel)BW._lobbyLabel.visible=true;
+  BW.genT={iron:0,gold:0,dia:0,em:0};
+  BW.lastAtk=null;
   document.body.classList.remove('bw-respawning');
-  for(const tid of BW_TEAM_ORDER){
-    BW.teams[tid]=_bwMakeTeamState(tid);
-    const tc=BW_TEAMS_CFG[tid],bm=tc.facing|(tc.colorIdx<<2);
-    world.setBlock(tc.bedFoot[0],tc.bedFoot[1],tc.bedFoot[2],B.BED_FOOT,bm,true,true);
-    world.setBlock(tc.bedHead[0],tc.bedHead[1],tc.bedHead[2],B.BED_HEAD,bm,true,true);
-    if(BW._bedRings[tid])BW._bedRings[tid].visible=true;
-  }
-  flushDirtyChunks(32);
+  for(const tid of BW_TEAM_ORDER)BW.teams[tid]=_bwMakeTeamState(tid);
+  _bwRebuildArena(BW.mapId);
+  if(BW._lobbyLabel)BW._lobbyLabel.visible=true;
   if(typeof SPEC!=='undefined'&&SPEC.on&&typeof stopSpectate==='function')stopSpectate(true);
   const wm=document.getElementById('bw-win-modal'),rv=document.getElementById('bw-respawn-ov');
   if(wm)wm.classList.remove('show');if(rv)rv.classList.remove('show');
@@ -14658,6 +14955,7 @@ const BW_SHOP_ITEMS=[
   {cat:'ツール',id:'iaxe',item:B.IRON_AXE,count:1,costCur:B.IRON_INGOT,cost:20,name:'鉄の斧',sub:'木材を高速破壊'},
   {cat:'特殊',id:'bow',item:B.BOW,count:1,costCur:B.GOLD_INGOT,cost:12,name:'弓',sub:'橋上の敵を狙撃'},
   {cat:'特殊',id:'arrow',item:B.ARROW,count:8,costCur:B.GOLD_INGOT,cost:2,name:'矢 ×8',sub:'弓の弾薬'},
+  {cat:'特殊',id:'snowball',item:B.SNOWBALL,count:8,costCur:B.IRON_INGOT,cost:16,name:'雪玉 ×8',sub:'敵を弾き飛ばす'},
   {cat:'特殊',id:'fball',item:B.FIRE_CHARGE,count:1,costCur:B.IRON_INGOT,cost:40,name:'火球',sub:'右クリックで爆撃'},
   {cat:'特殊',id:'tnt',item:B.TNT,count:1,costCur:B.GOLD_INGOT,cost:4,name:'TNT',sub:'防衛を吹き飛ばす'},
   {cat:'特殊',id:'gapple',item:B.GOLDEN_APPLE,count:1,costCur:B.GOLD_INGOT,cost:3,name:'金のリンゴ',sub:'即時回復・補強'}
@@ -14671,9 +14969,21 @@ const BW_UPGRADES=[
 const _bwCurLabel=id=>id===B.IRON_INGOT?'鉄':(id===B.GOLD_INGOT?'金':(id===B.DIAMOND?'ダイヤ':'エメラルド'));
 const _bwCurCol=id=>id===B.IRON_INGOT?'#e2e8f0':(id===B.GOLD_INGOT?'#facc15':(id===B.DIAMOND?'#38bdf8':'#4ade80'));
 
+function _bwNearStand(kind='shop'){
+  if(!world||world.worldType!=='bedwars'||!player)return false;
+  for(const tid of BW_TEAM_ORDER){
+    const tc=BW_TEAMS_CFG[tid];
+    const p=kind==='upg'?tc.upg:tc.shop;
+    const d=Math.hypot(player.pos.x-(p[0]+0.5),player.pos.y-p[1],player.pos.z-(p[2]+0.5));
+    if(d<=BW_SHOP_RANGE)return true;
+  }
+  return false;
+}
 function _bwOpenShop(tab='item'){
   if(!world||world.worldType!=='bedwars')return;
-  if(BW.phase!=='active'){showToast('試合開始後にショップを利用できます');return;}
+  if(BW.phase!=='active'){showToast('試合開始後にショップを利用できます');return false;}
+  const _need=tab==='upg'?'upg':'shop';
+  if(!_bwNearStand(_need)){showToast(_need==='upg'?'チーム強化は強化台の近くで開けます':'ショップはショップ台の近くで開けます');return false;}
   BW._shopTab=tab;_bwShopOpen=true;
   if(document.pointerLockElement===canvas)document.exitPointerLock();
   mouse.left=mouse.right=false;
@@ -14819,6 +15129,26 @@ function _bwRenderHud(){
       return '<div class="bw-rrow"><span class="bw-sw" style="background:'+tc.hex+';width:7px;height:7px;"></span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+safeName+(p.isSelf?' (自分)':'')+'</span>'+tag+'</div>';
     }).join('');
   }
+  const mvBox=document.getElementById('bw-map-votes');
+  if(mvBox&&BW.phase==='lobby'){
+    const cnt=_bwGetVoteCounts(),win=_bwGetWinningMap(),myId=typeof MP_INST_ID!=='undefined'?MP_INST_ID:'local',myVote=(BW.votes&&BW.votes[myId])||'';
+    mvBox.innerHTML='<span class="bw-mv-lbl">🗺 マップ投票:</span>'+BW_MAP_ORDER.map(id=>{
+      const m=BW_MAPS[id],v=cnt[id]||0,cls='bw-mpick'+(myVote===id?' voted':'')+(win===id?' lead':'');
+      return '<button type="button" class="'+cls+'" data-bwmap="'+id+'">'+m.icon+' '+m.short+' <span class="bw-vcnt">'+v+'</span></button>';
+    }).join('');
+    mvBox.querySelectorAll('[data-bwmap]').forEach(btn=>{btn.onclick=()=>_bwVoteMap(btn.dataset.bwmap);});
+  }
+  const nearS=BW.phase==='active'&&_bwNearStand('shop'),nearU=BW.phase==='active'&&_bwNearStand('upg');
+  const bshEl=document.getElementById('btn-bw-shop'),bupEl=document.getElementById('btn-bw-upg'),rhEl=document.getElementById('bw-range-hint');
+  if(bshEl){bshEl.classList.toggle('locked',!nearS);bshEl.classList.toggle('inrange',nearS);bshEl.title=nearS?'ショップを開く':'ショップ台の近くで開けます';}
+  if(bupEl){bupEl.classList.toggle('locked',!nearU);bupEl.classList.toggle('inrange',nearU);bupEl.title=nearU?'チーム強化を開く':'強化台の近くで開けます';}
+  if(rhEl){
+    if(BW.phase!=='active'){rhEl.textContent='試合中に台の近くで開けます';rhEl.classList.remove('ok');}
+    else if(nearS&&nearU){rhEl.textContent='✓ ショップ/強化 利用可';rhEl.classList.add('ok');}
+    else if(nearS){rhEl.textContent='✓ ショップ(B) 利用可';rhEl.classList.add('ok');}
+    else if(nearU){rhEl.textContent='✓ 強化(U) 利用可';rhEl.classList.add('ok');}
+    else{rhEl.textContent='台の近くでショップ/強化';rhEl.classList.remove('ok');}
+  }
   const ci=document.getElementById('bw-c-iron'),cg=document.getElementById('bw-c-gold'),cd=document.getElementById('bw-c-dia'),ce=document.getElementById('bw-c-em');
   if(ci)ci.textContent='鉄 '+countItemInInv(B.IRON_INGOT);
   if(cg)cg.textContent='金 '+countItemInInv(B.GOLD_INGOT);
@@ -14837,6 +15167,7 @@ function _bwTick(dt){
   if(BW.bannerT>0){BW.bannerT-=dt;if(BW.bannerT<=0){const el=document.getElementById('bw-banner');if(el)el.classList.remove('show');}}
   if(gameState!=='playing')return;
   if(BW.phase==='active')BW.matchTime+=dt;
+  if(_bwShopOpen){const _need=BW._shopTab==='upg'?'upg':'shop';if(!_bwNearStand(_need)){_bwCloseShop();showToast('台から離れたため閉じました');}}
   _bwTickBots(dt,tNow);
   const _moving=!!(keys['KeyW']||keys['KeyA']||keys['KeyS']||keys['KeyD']||keys['Space']||mouse.left||mouse.right);
   if(_moving){
@@ -14914,8 +15245,8 @@ function _bwTick(dt){
   const bsh=document.getElementById('btn-bw-shop');if(bsh)bsh.onclick=()=>_bwOpenShop('item');
   const bup=document.getElementById('btn-bw-upg');if(bup)bup.onclick=()=>_bwOpenShop('upg');
   const bcl=document.getElementById('btn-bw-shop-cls');if(bcl)bcl.onclick=_bwCloseShop;
-  const bti=document.getElementById('btn-bw-tab-item');if(bti)bti.onclick=()=>{BW._shopTab='item';_bwRenderShop();};
-  const btu=document.getElementById('btn-bw-tab-upg');if(btu)btu.onclick=()=>{BW._shopTab='upg';_bwRenderShop();};
+  const bti=document.getElementById('btn-bw-tab-item');if(bti)bti.onclick=()=>{if(!_bwNearStand('shop')){showToast('ショップはショップ台の近くで開けます');return;}BW._shopTab='item';_bwRenderShop();};
+  const btu=document.getElementById('btn-bw-tab-upg');if(btu)btu.onclick=()=>{if(!_bwNearStand('upg')){showToast('チーム強化は強化台の近くで開けます');return;}BW._shopTab='upg';_bwRenderShop();};
   const brm=document.getElementById('btn-bw-rematch');if(brm)brm.onclick=()=>_bwResetWorldLocal(false);
   const bwt=document.getElementById('btn-bw-wintitle');if(bwt)bwt.onclick=()=>{const wm=document.getElementById('bw-win-modal');if(wm)wm.classList.remove('show');if(typeof resetSpectateForWorld==='function')resetSpectateForWorld();_bwClearFx();setGameState('title');};
   window.addEventListener('keydown',()=>_bwResetIdle(true),{passive:true});
@@ -14958,7 +15289,16 @@ window.__AETHER_DEV__={
   bwGetMining:()=>({prog:+mining.prog.toFixed(3),key:mining.key}),
   bwGiveItem:(id,cnt=1)=>{const rem=addToInventory(id,cnt);renderHotbar();return cnt-rem;},
   bwSelectSlot:(i)=>{selectSlot(i);return selectedSlot;},
-  bwGetBots:()=>BW.bots.map(b=>({id:b.id,name:b.name,team:b.team,level:b.level,hp:b.hp,maxHp:b.maxHp,eliminated:b.eliminated,respawnT:b.respawnT,pos:[+b.x.toFixed(2),+b.y.toFixed(2),+b.z.toFixed(2)],onGround:b.onGround,comboCount:b.comboCount||0,maxCombo:b.maxCombo||0,wTapT:+(b.wTapT||0).toFixed(2),strafeDir:b.strafeDir||1,atkCd:+(b.atkCd||0).toFixed(2)})),
+  bwGetMapInfo:()=>({mapId:BW.mapId,winning:_bwGetWinningMap(),votes:{...(BW.votes||{})},counts:_bwGetVoteCounts(),maps:BW_MAP_ORDER.slice()}),
+  bwVoteMap:(id)=>_bwVoteMap(id),
+  bwRebuildArena:(id)=>_bwRebuildArena(id),
+  bwResetMatch:()=>_bwResetWorldLocal(false),
+  bwFindBedBlocker:(idx=0,tid='red')=>BW.bots[idx]?_bwFindBedBlocker(BW.bots[idx],tid):null,
+  bwIsShopOpen:()=>!!_bwShopOpen,
+  bwNearStand:(k='shop')=>_bwNearStand(k),
+  bwGetSnowballCount:()=>snowballs.length,
+  bwThrowSnowball:(dx=0,dy=0.05,dz=1)=>{shootSnowball(player.pos.x,player.pos.y+1.4,player.pos.z,dx,dy,dz,false);return snowballs.length;},
+  bwGetBots:()=>BW.bots.map(b=>({id:b.id,name:b.name,team:b.team,level:b.level,hp:b.hp,maxHp:b.maxHp,eliminated:b.eliminated,respawnT:b.respawnT,pos:[+b.x.toFixed(2),+b.y.toFixed(2),+b.z.toFixed(2)],onGround:b.onGround,comboCount:b.comboCount||0,maxCombo:b.maxCombo||0,wTapT:+(b.wTapT||0).toFixed(2),strafeDir:b.strafeDir||1,atkCd:+(b.atkCd||0).toFixed(2),bedDigT:+(b.bedDigT||0).toFixed(2),wallDigT:+(b.wallDigT||0).toFixed(2)})),
   bwDamageBot:(idx=0,dmg=8)=>{const b=BW.bots[idx];return b?_bwHitBot(b,dmg,1,0,true,null):false;},
   bwSetAfk:(v)=>_bwSetAfk(v),
   bwSetSpec:(v)=>_bwSetSpec(v),
