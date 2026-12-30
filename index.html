@@ -2892,7 +2892,7 @@ class Chunk{
   constructor(cx,cz){this.cx=cx;this.cz=cz;const v=16*CHUNK_HEIGHT*16;this.blocks=new Uint16Array(v);this.meta=new Uint8Array(v);this.skyLight=new Uint8Array(v);this.blockLight=new Uint8Array(v);this.maxY=1;this.lightDirty=true;this.meshDirty=true;this.meshes={solid:null,foliage:null,translucent:null,water:null,lava:null,portal:null};this.torches=new Set();this.lightEmitters=new Map();}
   get(x,y,z){return(y<0||y>=CHUNK_HEIGHT)?B.AIR:this.blocks[(y<<8)|(z<<4)|x];}
   getM(x,y,z){return(y<0||y>=CHUNK_HEIGHT)?0:this.meta[(y<<8)|(z<<4)|x];}
-  set(x,y,z,id,m=0){if(y<0||y>=CHUNK_HEIGHT)return;const i=(y<<8)|(z<<4)|x;this.blocks[i]=id;this.meta[i]=m;if(id!==B.AIR&&y>this.maxY)this.maxY=y;const em=getBlockEmit(id,m);if(em>0)this.lightEmitters.set(i,em);else this.lightEmitters.delete(i);if((id>=B.TORCH&&id<=B.TORCH_NZ)||(id===B.REDSTONE_TORCH&&(m&1))||(id===B.FURNACE&&(m&4))||(id===B.CAMPFIRE&&(m&4))||id===B.FIRE||id===B.SOUL_FIRE||id===B.NETHER_PORTAL||id===B.ENCHANT_TABLE)this.torches.add(i);else this.torches.delete(i);}
+  set(x,y,z,id,m=0){if(y<0||y>=CHUNK_HEIGHT)return;const i=(y<<8)|(z<<4)|x,oldId=this.blocks[i];this.blocks[i]=id;this.meta[i]=m;if(id!==B.AIR&&y>this.maxY)this.maxY=y;if(id===0||id===B.STONE||id===B.DEEPSLATE||id===B.DIRT||id===B.GRASS||id===B.SAND||id===B.WATER||id===B.GRAVEL||id===B.BEDROCK||id===B.SNOW||id===B.COAL_ORE||id===B.IRON_ORE||id===B.COPPER_ORE){if(oldId>4){if(this.lightEmitters.size)this.lightEmitters.delete(i);if(this.torches.size)this.torches.delete(i);}return;}const em=getBlockEmit(id,m);if(em>0)this.lightEmitters.set(i,em);else if(this.lightEmitters.size)this.lightEmitters.delete(i);if((id>=B.TORCH&&id<=B.TORCH_NZ)||(id===B.REDSTONE_TORCH&&(m&1))||(id===B.FURNACE&&(m&4))||(id===B.CAMPFIRE&&(m&4))||id===B.FIRE||id===B.SOUL_FIRE||id===B.NETHER_PORTAL||id===B.ENCHANT_TABLE)this.torches.add(i);else if(this.torches.size)this.torches.delete(i);}
 }
 class World{
   constructor(seed,worldType='normal'){
@@ -3075,7 +3075,36 @@ getNetherBiome_old(wx,wz){const t=this.noise.noise2(wx*.004+77,wz*.004-33),m=thi
 genNetherChunk(ch,cx,cz,bx,bz){return this.genNetherChunkV2(ch,cx,cz,bx,bz);}_oldGenNether(ch,cx,cz,bx,bz){const fl=(x0,y0,z0,x1,y1,z1,id)=>{for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)if(x>=0&&x<16&&z>=0&&z<16&&y>0&&y<CHUNK_HEIGHT)ch.set(x,y,z,id);};for(let lz=0;lz<16;lz++)for(let lx=0;lx<16;lx++){const wx=bx+lx,wz=bz+lz,bm=this.getNetherBiome(wx,wz);ch.set(lx,0,lz,B.BEDROCK);ch.set(lx,70,lz,B.BEDROCK);ch.set(lx,71,lz,B.BEDROCK);const hN=this.noise.fbm2(wx*.035,wz*.035,3),sp=bm==='Basalt Deltas'&&this.noise.ridged2(wx*.09,wz*.09,2)>.66?9:0,fH=Math.floor(17+hN*11+sp),cH=Math.floor(55-this.noise.fbm2(wx*.035+60,wz*.035-40,2)*9),st=bm==='Soul Sand Valley'&&((this.noise.hash2D(wx,wz)&63)===3);for(let y=1;y<70;y++){if(y<=fH||y>=cH){if(y===fH&&this.noise.noise3(wx*.055,y*.075,wz*.055)<.38){let id=y>cH-3&&(this.noise.hash3D(wx,y,wz)&31)===0?B.GLOWSTONE:B.NETHERRACK;if(y<=fH&&y>15){if(bm==='Crimson Forest')id=B.CRIMSON_NYLIUM;else if(bm==='Warped Forest')id=B.WARPED_NYLIUM;else if(bm==='Soul Sand Valley')id=B.SOUL_SAND;else if(bm==='Basalt Deltas')id=(this.noise.hash2D(wx,wz)&7)===0?B.MAGMA_BLOCK:B.BASALT;}ch.set(lx,y,lz,id);}else if(this.noise.noise3(wx*.055,y*.075,wz*.055)<.38){let id=bm==='Basalt Deltas'?B.BASALT:(bm==='Soul Sand Valley'&&y>fH-4&&y<=fH?B.SOUL_SAND:B.NETHERRACK);if(y>=cH&&(this.noise.hash3D(wx,y,wz)&31)===0)id=B.GLOWSTONE;else{const h=this.noise.hash3D(wx,y,wz)&127;if(h<4)id=B.QUARTZ_ORE;else if(h===4)id=B.GOLD_ORE;}ch.set(lx,y,lz,id);}else if(y<=15)ch.set(lx,y,lz,B.LAVA,0);}else if(y<=15)ch.set(lx,y,lz,B.LAVA,0);}if(st&&fH>16&&fH<38&&ch.get(lx,fH,lz)===B.SOUL_SAND){fl(lx,fH+1,lz,lx,fH+5,lz,B.QUARTZ_BLOCK);if(lx<13)fl(lx+1,fH+5,lz,lx+3,fH+5,lz,B.QUARTZ_BLOCK);}if((bm==='Crimson Forest'||bm==='Warped Forest')&&fH>15&&fH<42&&lx>1&&lx<14&&lz>1&&lz<14&&((this.noise.hash2D(wx,wz)&31)===7)){const isW=bm==='Warped Forest',sId=isW?B.WARPED_STEM:B.CRIMSON_STEM,wId=isW?B.WARPED_WART:B.CRIMSON_WART,th=isW?6+(this.noise.hash2D(wx+2,wz)&3):4+(this.noise.hash2D(wx+1,wz)&2);fl(lx,fH+1,lz,lx,fH+th,lz,sId);fl(lx-2,fH+th-1,lz-2,lx+2,fH+th,lz+2,wId);fl(lx-1,fH+th+1,lz-1,lx+1,fH+th+1,lz+1,wId);ch.set(lx+1,fH+th-2,lz,B.SHROOMLIGHT);}}for(let ez=0;ez<16;ez++)for(let ex=0;ex<16;ex++){const ewx=bx+ex,ewz=bz+ez,ebm=this.getNetherBiome(ewx,ewz),eh=this.noise.hash2D(ewx*7+3,ewz*11+5);for(let ey=4;ey<58;ey++){const cb=ch.get(ex,ey,ez);if(cb===B.NETHERRACK){const r3=this.noise.hash3D(ewx,ey,ewz)&511;if(ey<=19&&r3<2)ch.set(ex,ey,ez,B.ANCIENT_DEBRIS);else if(ey<=28&&r3===2)ch.set(ex,ey,ez,B.ADAMANTITE_ORE);else if(ey<=42&&r3===3)ch.set(ex,ey,ez,B.VOIDITE_ORE);else if(r3<9)ch.set(ex,ey,ez,B.NETHER_GOLD_ORE);}else if(ebm==='Basalt Deltas'&&cb===B.BASALT){const r3=this.noise.hash3D(ewx,ey,ewz)&63;if(r3<8)ch.set(ex,ey,ez,B.BLACKSTONE);else if(r3===8)ch.set(ex,ey,ez,B.GILDED_BLACKSTONE);}}for(let ey=16;ey<44;ey++){const cb=ch.get(ex,ey,ez),ab=ch.get(ex,ey+1,ez);if(ab===0){if(cb===B.SOUL_SAND&&(eh&31)===3)ch.set(ex,ey+1,ez,B.SOUL_FIRE);else if(cb===B.CRIMSON_NYLIUM&&(eh&7)===1)ch.set(ex,ey+1,ez,B.CRIMSON_ROOTS);else if(cb===B.WARPED_NYLIUM&&(eh&7)===2)ch.set(ex,ey+1,ez,B.NETHER_SPROUT);}}}if((cx&7)===5&&(cz&7)===2){const rx=7,rz=7;let ry=26;for(let y=42;y>=17;y--)if(ITEMS[ch.get(rx,y,rz)]?.solid){ry=y;break;}fl(rx-2,ry,rz-2,rx+3,ry,rz+2,B.BLACKSTONE);fl(rx-1,ry,rz-1,rx+2,ry,rz+1,B.GILDED_BLACKSTONE);fl(rx-1,ry+1,rz,rx-1,ry+4,rz,B.CRYING_OBSIDIAN);fl(rx+2,ry+1,rz,rx+2,ry+3,rz,B.OBSIDIAN);fl(rx-1,ry+4,rz,rx+1,ry+4,rz,B.CRYING_OBSIDIAN);ch.set(rx+1,ry+1,rz+1,B.CHEST,0);const rck=blockKey(bx+rx+1,ry+1,bz+rz+1);if(!this.chests.has(rck)){const ra=new Array(27).fill(null);[[B.NETHERITE_SCRAP,1],[B.NETHER_EYE,1],[B.GOLD_INGOT,5],[B.OBSIDIAN,6],[B.CRYING_OBSIDIAN,4],[B.GLOWSTONE,4],[B.FIRE_CHARGE,4]].forEach(([id,cn],ii)=>{if(ITEMS[id])ra[ii]={id,count:cn,dur:0};});this.chests.set(rck,ra);}}const onX=(cz&7)===0,onZ=(cx&7)===0,fy=28;if(onX||onZ){if(onX){fl(0,fy,5,15,fy,10,B.NETHER_BRICKS);fl(0,fy+1,5,15,fy+5,10,0);fl(0,fy+1,5,15,fy+1,5,B.NETHER_BRICKS);fl(0,fy+1,10,15,fy+1,10,B.NETHER_BRICKS);fl(0,1,5,1,fy,6,B.NETHER_BRICKS);fl(14,1,9,15,fy,10,B.NETHER_BRICKS);fl(7,fy+1,5,8,fy+4,5,B.NETHER_BRICKS);fl(7,fy+1,10,8,fy+4,10,B.NETHER_BRICKS);fl(7,fy+5,5,8,fy+5,10,B.NETHER_BRICKS);ch.set(7,fy+4,6,B.GLOWSTONE);ch.set(8,fy+4,9,B.GLOWSTONE);}if(onZ){fl(5,fy,0,10,fy,15,B.NETHER_BRICKS);fl(5,fy+1,0,10,fy+5,15,0);fl(5,fy+1,0,5,fy+1,15,B.NETHER_BRICKS);fl(10,fy+1,0,10,fy+1,15,B.NETHER_BRICKS);fl(5,1,0,6,fy,1,B.NETHER_BRICKS);fl(9,1,14,10,fy,15,B.NETHER_BRICKS);fl(5,fy+1,7,5,fy+4,8,B.NETHER_BRICKS);fl(10,fy+1,7,10,fy+4,8,B.NETHER_BRICKS);fl(5,fy+5,7,10,fy+5,8,B.NETHER_BRICKS);ch.set(6,fy+4,7,B.GLOWSTONE);ch.set(9,fy+4,8,B.GLOWSTONE);}if(onX&&onZ){fl(2,1,2,3,fy,3,B.NETHER_BRICKS);fl(12,1,2,13,fy,3,B.NETHER_BRICKS);fl(2,1,12,3,fy,13,B.NETHER_BRICKS);fl(12,1,12,13,fy,13,B.NETHER_BRICKS);fl(2,fy,2,13,fy,13,B.NETHER_BRICKS);fl(2,fy+1,2,13,fy+6,13,0);fl(2,fy+6,2,13,fy+6,13,B.NETHER_BRICKS);fl(6,fy+6,6,9,fy+6,9,B.GLOWSTONE);ch.set(7,fy+1,7,B.CHEST,0);const ck=blockKey(bx+7,fy+1,bz+7);if(!this.chests.has(ck)){const a=new Array(27).fill(null);[[B.INFERNO_CORE,1],[B.SOUL_CRYSTAL,1],[B.DIAMOND,2],[B.GOLD_INGOT,6],[B.BLAZE_ROD,3],[B.TOTEM,1],[B.WARPED_STEW,2]].forEach(([id,c],i)=>{if(id&&ITEMS[id])a[i]={id,count:c,dur:0};});this.chests.set(ck,a);}if(!this.netherFortSpots)this.netherFortSpots=[];this.netherFortSpots.push({x:bx+8,y:fy+1,z:bz+8,boss:1,d:0});}else if((onX&&(cx&7)===4)||(onZ&&(cz&7)===4)){fl(3,fy,3,12,fy,12,B.NETHER_BRICKS);fl(3,fy+1,3,12,fy+4,12,0);ch.set(4,fy+2,4,B.SHROOMLIGHT);ch.set(11,fy+2,11,B.SHROOMLIGHT);if(!this.netherFortSpots)this.netherFortSpots=[];this.netherFortSpots.push({x:bx+8,y:fy+1,z:bz+8,boss:0,d:0});}}}
 genNetherChunk_old(ch,cx,cz,bx,bz){for(let lz=0;lz<16;lz++)for(let lx=0;lx<16;lx++){const wx=bx+lx,wz=bz+lz;ch.set(lx,0,lz,B.BEDROCK);ch.set(lx,70,lz,B.BEDROCK);ch.set(lx,71,lz,B.BEDROCK);const fH=Math.floor(18+this.noise.fbm2(wx*.04,wz*.04,2)*8),cH=Math.floor(54-this.noise.fbm2(wx*.04+50,wz*.04-50,2)*7),bs=((this.noise.noise2(wx*.08,wz*.08)>.32));for(let y=1;y<70;y++){if(y<=fH||y>=cH){if(this.noise.noise3(wx*.06,y*.08,wz*.06)<.36){let id=B.NETHERRACK;if(y<=16&&y>=14&&this.noise.noise2(wx*.1,wz*.1)>.12)id=B.SOUL_SAND;else if(bs&&y>fH-4&&y<=fH)id=B.BASALT;else if(y>cH-2&&(this.noise.hash3D(wx,y,wz)&31)===0)id=B.GLOWSTONE;else{const h=this.noise.hash3D(wx,y,wz)&127;if(h<4)id=B.QUARTZ_ORE;else if(h===4)id=B.GOLD_ORE;}ch.set(lx,y,lz,id);}else if(y<=15)ch.set(lx,y,lz,B.LAVA,0);}else if(y<=15)ch.set(lx,y,lz,B.LAVA,0);}}const gx=cx&7,gz=cz&7;if((gx===3&&gz===3)||(cx===1&&cz===0)){const fy=28,fl=(x0,y0,z0,x1,y1,z1,id)=>{for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)ch.set(x,y,z,id);};fl(2,1,2,4,fy,4,B.NETHER_BRICKS);fl(11,1,2,13,fy,4,B.NETHER_BRICKS);fl(2,1,11,4,fy,13,B.NETHER_BRICKS);fl(11,1,11,13,fy,13,B.NETHER_BRICKS);fl(0,fy,0,15,fy,15,B.NETHER_BRICKS);fl(0,fy+1,0,15,fy+6,15,0);fl(0,fy+1,0,15,fy+3,0,B.NETHER_BRICKS);fl(0,fy+1,15,15,fy+3,15,B.NETHER_BRICKS);fl(0,fy+1,6,0,fy+2,9,0);fl(15,fy+1,6,15,fy+2,9,0);fl(6,fy+1,0,9,fy+2,0,0);fl(6,fy+1,15,9,fy+2,15,0);ch.set(2,fy+2,2,B.GLOWSTONE);ch.set(13,fy+2,13,B.GLOWSTONE);ch.set(7,fy+1,7,B.CHEST,0);const ck=blockKey(bx+7,fy+1,bz+7);if(!this.chests.has(ck)){const a=new Array(27).fill(null);[[B.DIAMOND,2],[B.GOLD_INGOT,5],[B.BLAZE_ROD,2],[B.FIRE_CHARGE,4],[B.TOTEM,1],[B.OBSIDIAN,6]].forEach(([id,c],i)=>{if(id&&ITEMS[id])a[i]={id,count:c,dur:0};});this.chests.set(ck,a);}if(!this.netherFortSpots)this.netherFortSpots=[];this.netherFortSpots.push({x:bx+8,y:fy+1,z:bz+8,d:0});}}
 _rollChestLoot(tier){const a=new Array(27).fill(null),used=new Set(),put=(id,c,dur=0)=>{if(!id||!ITEMS[id])return;let s=Math.floor(Math.random()*27),tr=0;while(used.has(s)&&tr<27){s=(s+1)%27;tr++;}used.add(s);a[s]={id,count:c,dur};},ri=(mn,mx)=>mn+Math.floor(Math.random()*(mx-mn+1));if(tier==='poor'){const pl=[[B.BREAD,1,3],[B.APPLE,1,2],[B.WHEAT_ITEM,2,5],[B.WHEAT_SEEDS,2,5],[B.STICK,2,6],[B.OAK_PLANKS,3,8],[B.COBBLE,3,8],[B.TORCH,2,6],[B.COAL,1,4],[B.STRING,1,3],[B.LEATHER,1,2],[B.PAPER,1,3],[B.BONE,1,3],[B.FEATHER,1,3],[B.ROTTEN_FLESH,1,2],[B.MELON_SLICE,1,3],[B.COOKIE,1,3]],cn=ri(3,6);for(let i=0;i<cn;i++){const p=pl[(Math.random()*pl.length)|0];put(p[0],ri(p[1],p[2]));}if(Math.random()<.16)put(B.IRON_INGOT,ri(1,2));if(Math.random()<.14)put(B.EMERALD,1);if(Math.random()<.18)put(Math.random()<.6?B.WOOD_PICK:B.STONE_PICK,1,Math.random()<.6?65:138);}else{const rr=[[B.DIAMOND,1,4],[B.EMERALD,3,8],[B.GOLD_INGOT,3,9],[B.IRON_INGOT,5,12],[B.GOLDEN_APPLE,1,2],[B.AMETHYST_SHARD,2,6],[B.OBSIDIAN,2,5]],sp=[[B.GUNPOWDER,4,10],[B.ARROW,10,24],[B.BONE,4,8],[B.STRING,4,8],[B.BOOK,2,5],[B.BREAD,4,8],[B.FIRE_CHARGE,2,5],[B.GOLD_NUGGET,6,16]],rn=ri(3,5);for(let i=0;i<rn;i++){const p=rr[(Math.random()*rr.length)|0];put(p[0],ri(p[1],p[2]));}const sn=ri(4,6);for(let i=0;i<sn;i++){const p=sp[(Math.random()*sp.length)|0];put(p[0],ri(p[1],p[2]));}if(Math.random()<.45)put(B.TOTEM,1);if(Math.random()<.35)put(B.LASSO,1,120);if(Math.random()<.3)put(Math.random()<.4?B.DIAMOND_PICK:B.IRON_CHEST,1,Math.random()<.4?1561:240);if(Math.random()<.22)put(B.IRON_BLOCK,ri(1,2));}return a;}
-pickOWOre(wx,y,wz,biome){const tri=(v,a,p,b)=>v<a||v>b?0:(v<=p?(v-a)/Math.max(1,p-a):(b-v)/Math.max(1,b-p));const ds=y<=22||(y<=28&&(this.noise.hash3D(wx,y,wz)&7)<(29-y));const ch=this.noise.hash3D(wx>>1,y>>1,wz>>1),bh=this.noise.hash3D(wx,y,wz)&15;if(bh>=11)return ds?B.DEEPSLATE:B.STONE;const r=(ch&4095)/4096;let acc=0;const chk=(w,id)=>{acc+=w;return id&&r<acc?id:0;};const id=chk(tri(y,1,8,22)*.022,B.DIAMOND_ORE)||chk(tri(y,1,10,26)*.036,B.REDSTONE_ORE)||chk(tri(y,6,24,46)*.030,B.LAPIS_ORE||0)||chk(tri(y,1,18,44)*.026,B.GOLD_ORE)||chk(biome==='Badlands'?tri(y,36,60,84)*.038:0,B.GOLD_ORE)||chk(tri(y,4,16,34)*.018,B.RUBY_ORE)||chk(tri(y,6,24,42)*.015,B.AMETHYST_ORE)||chk(tri(y,6,22,42)*.016,B.SAPPHIRE_ORE)||chk(tri(y,4,16,28)*.012,B.MITHRIL_ORE)||chk(tri(y,2,10,18)*.008,B.ORICHALCUM_ORE)||chk(tri(y,10,28,48)*.024,B.TITANIUM_ORE)||chk(tri(y,6,20,36)*.014,B.PLATINUM_ORE)||chk(tri(y,1,7,14)*.006,B.STARLIGHT_ORE)||chk(tri(y,1,5,10)*.005,B.VOIDITE_ORE)||chk(tri(y,8,24,44)*.020,B.ENERGIUM_ORE)||chk(tri(y,1,6,12)*.006,B.ADAMANTITE_ORE)||chk((biome==='Alpine Mountains'||biome==='Snowy Peaks'||biome==='Snowy Taiga')?tri(y,34,92,116)*.032:0,B.EMERALD_ORE)||chk(Math.max(tri(y,8,38,66)*.056,tri(y,76,96,118)*.058),B.IRON_ORE)||chk(tri(y,16,50,92)*.058,B.COPPER_ORE)||chk(tri(y,20,68,116)*.068,B.COAL_ORE)||chk(y>=10&&y<=68?.022:0,B.GRAVEL);return id&&ITEMS[id]?id:(ds?B.DEEPSLATE:B.STONE);}generateChunk(cx,cz){
+pickOWOre(wx,y,wz,biome){
+  const h1=this.noise.hash3D(wx,y,wz);
+  const ds=y<=22||(y<=28&&(h1&7)<(29-y));
+  if((h1&15)>=11)return ds?B.DEEPSLATE:B.STONE;
+  const r=(this.noise.hash3D(wx>>1,y>>1,wz>>1)&4095)/4096;
+  if(r>=0.36)return ds?B.DEEPSLATE:B.STONE;
+  let acc=0,id=0,w=0;
+  if(y>=1&&y<=22){w=(y<=8?(y-1)/7:(22-y)/14)*.022;acc+=w;if(r<acc)id=B.DIAMOND_ORE;}
+  if(!id&&y>=1&&y<=26){w=(y<=10?(y-1)/9:(26-y)/16)*.036;acc+=w;if(r<acc)id=B.REDSTONE_ORE;}
+  if(!id&&y>=6&&y<=46&&B.LAPIS_ORE){w=(y<=24?(y-6)/18:(46-y)/22)*.030;acc+=w;if(r<acc)id=B.LAPIS_ORE;}
+  if(!id&&y>=1&&y<=44){w=(y<=18?(y-1)/17:(44-y)/26)*.026;acc+=w;if(r<acc)id=B.GOLD_ORE;}
+  if(!id&&biome==='Badlands'&&y>=36&&y<=84){w=(y<=60?(y-36)/24:(84-y)/24)*.038;acc+=w;if(r<acc)id=B.GOLD_ORE;}
+  if(!id&&y>=4&&y<=34){w=(y<=16?(y-4)/12:(34-y)/18)*.018;acc+=w;if(r<acc)id=B.RUBY_ORE;}
+  if(!id&&y>=6&&y<=42){w=(y<=24?(y-6)/18:(42-y)/18)*.015;acc+=w;if(r<acc)id=B.AMETHYST_ORE;}
+  if(!id&&y>=6&&y<=42){w=(y<=22?(y-6)/16:(42-y)/20)*.016;acc+=w;if(r<acc)id=B.SAPPHIRE_ORE;}
+  if(!id&&y>=4&&y<=28){w=(y<=16?(y-4)/12:(28-y)/12)*.012;acc+=w;if(r<acc)id=B.MITHRIL_ORE;}
+  if(!id&&y>=2&&y<=18){w=(y<=10?(y-2)/8:(18-y)/8)*.008;acc+=w;if(r<acc)id=B.ORICHALCUM_ORE;}
+  if(!id&&y>=10&&y<=48){w=(y<=28?(y-10)/18:(48-y)/20)*.024;acc+=w;if(r<acc)id=B.TITANIUM_ORE;}
+  if(!id&&y>=6&&y<=36){w=(y<=20?(y-6)/14:(36-y)/16)*.014;acc+=w;if(r<acc)id=B.PLATINUM_ORE;}
+  if(!id&&y>=1&&y<=14){w=(y<=7?(y-1)/6:(14-y)/7)*.006;acc+=w;if(r<acc)id=B.STARLIGHT_ORE;}
+  if(!id&&y>=1&&y<=10){w=(y<=5?(y-1)/4:(10-y)/5)*.005;acc+=w;if(r<acc)id=B.VOIDITE_ORE;}
+  if(!id&&y>=8&&y<=44){w=(y<=24?(y-8)/16:(44-y)/20)*.020;acc+=w;if(r<acc)id=B.ENERGIUM_ORE;}
+  if(!id&&y>=1&&y<=12){w=(y<=6?(y-1)/5:(12-y)/6)*.006;acc+=w;if(r<acc)id=B.ADAMANTITE_ORE;}
+  if(!id&&y>=34&&y<=116&&(biome==='Alpine Mountains'||biome==='Snowy Peaks'||biome==='Snowy Taiga')){w=(y<=92?(y-34)/58:(116-y)/24)*.032;acc+=w;if(r<acc)id=B.EMERALD_ORE;}
+  if(!id&&((y>=8&&y<=66)||(y>=76&&y<=118))){const w1=(y>=8&&y<=66)?(y<=38?(y-8)/30:(66-y)/28)*.056:0;const w2=(y>=76&&y<=118)?(y<=96?(y-76)/20:(118-y)/22)*.058:0;acc+=w1>w2?w1:w2;if(r<acc)id=B.IRON_ORE;}
+  if(!id&&y>=16&&y<=92){w=(y<=50?(y-16)/34:(92-y)/42)*.058;acc+=w;if(r<acc)id=B.COPPER_ORE;}
+  if(!id&&y>=20&&y<=116){w=(y<=68?(y-20)/48:(116-y)/48)*.068;acc+=w;if(r<acc)id=B.COAL_ORE;}
+  if(!id&&y>=10&&y<=68){acc+=.022;if(r<acc)id=B.GRAVEL;}
+  return id&&ITEMS[id]?id:(ds?B.DEEPSLATE:B.STONE);
+}generateChunk(cx,cz){
     const k=chunkKey(cx,cz);if(this.chunks.has(k))return this.chunks.get(k);
     const ch=new Chunk(cx,cz),bx=cx*16,bz=cz*16,isFlat=this.worldType==='flat',isIsl=this.worldType==='islands';if(this.worldType==='skywars'){genSkyWarsChunk(this,ch,cx,cz,bx,bz);for(const[mk,pk]of this.modified){const p=mk.split(','),mx=p[0]|0,my=p[1]|0,mz=p[2]|0;if(mx>=bx&&mx<bx+16&&mz>=bz&&mz<bz+16&&my>=0&&my<CHUNK_HEIGHT)ch.set(mx-bx,my,mz-bz,(pk&(1<<24))?(pk&65535):(pk&255),(pk&(1<<24))?((pk>>>16)&255):((pk>>8)&255));}ch.lightDirty=true;ch.meshDirty=true;this.lightDirtyChunks.add(ch);this.dirtyChunks.add(ch);this.chunks.set(k,ch);return ch;}if(this.worldType==='bedwars'){genBedWarsChunk(this,ch,cx,cz,bx,bz);for(const[mk,pk]of this.modified){const p=mk.split(','),mx=p[0]|0,my=p[1]|0,mz=p[2]|0;if(mx>=bx&&mx<bx+16&&mz>=bz&&mz<bz+16&&my>=0&&my<CHUNK_HEIGHT)ch.set(mx-bx,my,mz-bz,(pk&(1<<24))?(pk&65535):(pk&255),(pk&(1<<24))?((pk>>>16)&255):((pk>>8)&255));}ch.lightDirty=true;ch.meshDirty=true;this.lightDirtyChunks.add(ch);this.dirtyChunks.add(ch);this.chunks.set(k,ch);return ch;}if(this.worldType==='parkour'){genParkourChunk(this,ch,cx,cz,bx,bz);for(const[mk,pk]of this.modified){const p=mk.split(','),mx=p[0]|0,my=p[1]|0,mz=p[2]|0;if(mx>=bx&&mx<bx+16&&mz>=bz&&mz<bz+16&&my>=0&&my<CHUNK_HEIGHT)ch.set(mx-bx,my,mz-bz,(pk&(1<<24))?(pk&65535):(pk&255),(pk&(1<<24))?((pk>>>16)&255):((pk>>8)&255));}ch.lightDirty=true;ch.meshDirty=true;this.lightDirtyChunks.add(ch);this.dirtyChunks.add(ch);this.chunks.set(k,ch);return ch;}
     for(let lz=0;lz<16;lz++)for(let lx=0;lx<16;lx++){
@@ -3304,6 +3333,16 @@ function buildChunkMeshes(world,ch,mats,sc){
     for(let f=0;f<6;f++){const k=fc[f];if(k.e&&k.ny>=0){const _nb=fGet(k.nx,k.ny,k.nz),_nm=fMeta(k.nx,k.ny,k.nz);if(isOpaqueBlock(_nb,_nm))continue;if(transTile>=0){const _nd=ITEMS[_nb];if(_nd&&_nd.renderGroup==='translucent'&&_nd.tiles[0]===transTile&&((_nd.shape!=='slab'&&_nd.shape!=='stair')||(_nd.shape==='slab'&&_nm===2)))continue;}}const sk=(k.e||sop)?fSky(k.nx,k.ny,k.nz)/15:ss,bl=(k.e||sop)?fBlk(k.nx,k.ny,k.nz)/15:sb,uv=getTileUV(t6[f]),us=uv.u1-uv.u0,vs=uv.v1-uv.v0,uA=uv.u0+us*k.u[0],uB=uv.u0+us*k.u[1],vA=uv.v0+vs*k.v[0],vB=uv.v0+vs*k.v[1];let uvs=[[uA,vA],[uB,vA],[uB,vB],[uA,vB]];if(f===0&&trot>0){const r=trot%4;uvs=[uvs[r],uvs[(r+1)%4],uvs[(r+2)%4],uvs[(r+3)%4]];}for(let c=0;c<4;c++)buf.pushV(lx+k.p[c][0],ly+k.p[c][1],lz+k.p[c][2],k.n[0],k.n[1],k.n[2],uvs[c][0],uvs[c][1],sk,bl,k.ao,0,cr,cg,cb);buf.pushQuadIdx(false);}
   };
   const bufs=_meshBufs;bufs.solid.reset();bufs.foliage.reset();bufs.translucent.reset();bufs.water.reset();bufs.lava.reset();bufs.portal.reset();const bl=ch.blocks,mt=ch.meta,mY=Math.min(CHUNK_HEIGHT-1,ch.maxY);
+  const _wDepthMemo=new Int16Array(18*18);
+  const _calcWDepth=(qx,qy,qz)=>{
+    const mi=(qz+1)*18+(qx+1);
+    const hit=mi>=0&&mi<324&&qy===WATER_LEVEL?_wDepthMemo[mi]:0;
+    if(hit>0)return hit;
+    let d=0;for(let k=0;k<18;k++){if(fGet(qx,qy-k,qz)===B.WATER)d++;else break;}
+    const res=Math.max(1,d);
+    if(mi>=0&&mi<324&&qy===WATER_LEVEL)_wDepthMemo[mi]=res;
+    return res;
+  };
   const fluidCornerH=(gx,gy,gz,fId,step)=>{
     let sum=0,cnt=0;
     for(let dz=-1;dz<=0;dz++)for(let dx=-1;dx<=0;dx++){
@@ -3389,7 +3428,7 @@ if(def.shape==='campfire'){const l6=Array(6).fill(T.LOG_SIDE);sub(buf,lx,ly,lz,.
       // Encode fluid flow shoreline check for foam
       let edgeFoam=flowAmt,_wBaseD=0,_wBedS=bS/15;
       if(isFl&&dy===1&&!fAbove){if(ITEMS[fGet(lx+1,ly,lz)].solid||ITEMS[fGet(lx-1,ly,lz)].solid||ITEMS[fGet(lx,ly,lz+1)].solid||ITEMS[fGet(lx,ly,lz-1)].solid)edgeFoam=Math.max(edgeFoam,0.52);}
-      if(isW){let dd=0;for(let k=0;k<18;k++){if(fGet(lx,ly-k,lz)===B.WATER)dd++;else break;}_wBaseD=Math.max(1,dd);const _by=Math.max(1,ly-dd+1);_wBedS=Math.max(0.18,fSky(lx,_by,lz)/15);}
+      if(isW){_wBaseD=_calcWDepth(lx,ly,lz);const _by=Math.max(1,ly-_wBaseD+1);_wBedS=Math.max(0.18,fSky(lx,_by,lz)/15);}
       for(let c=0;c<4;c++){
         const vx=vr[c][0],vz=vr[c][2];
         let vy=vr[c][1],wInfo=0,wDepthN=1,wShore=1,wBed=1;
@@ -3402,7 +3441,7 @@ if(def.shape==='campfire'){const l6=Array(6).fill(T.LOG_SIDE);sub(buf,lx,ly,lz,.
             let sumD=0,wCnt=0,solC=0;
             for(let ox=-1;ox<=0;ox++)for(let oz=-1;oz<=0;oz++){
               const qx=lx+vx+ox,qz=lz+vz+oz,qb=fGet(qx,ly,qz);
-              if(qb===B.WATER){let d2=0;for(let k=0;k<18;k++){if(fGet(qx,ly-k,qz)===B.WATER)d2++;else break;}sumD+=Math.max(1,d2);wCnt++;}
+              if(qb===B.WATER){sumD+=_calcWDepth(qx,ly,qz);wCnt++;}
               else if(ITEMS[qb]&&ITEMS[qb].solid){solC++;}
             }
             const avgD=wCnt?sumD/wCnt:_wBaseD;
@@ -5897,44 +5936,82 @@ function initWorld(meta,isNew=false){
   SETTINGS.worldId=meta.id;SETTINGS.worldName=meta.name;SETTINGS.seedStr=meta.seed;SETTINGS.worldType=meta.wtype||'normal';SETTINGS.gameMode=meta.mode||'survival';SETTINGS.difficulty=meta.diff||'normal';SETTINGS.dropOnDeath=meta.dropOnDeath!==undefined?!!meta.dropOnDeath:true;if(SETTINGS.gameMode==='hardcore')SETTINGS.difficulty='hard';SETTINGS.dayCount=1;SETTINGS.timeOfDay=.34;if(typeof resetSpectateForWorld==='function')resetSpectateForWorld();if(typeof _bwClearBots==='function')_bwClearBots();if(SETTINGS.worldType==='parkour'){SETTINGS.difficulty='peaceful';if(typeof PK!=='undefined'){PK.peers.clear();pkResetLocal(false,false);}}if(SETTINGS.worldType==='bedwars'){SETTINGS.gameMode='survival';SETTINGS.difficulty='normal';SETTINGS.friendlyFire=true;SETTINGS.dayCycle=false;SETTINGS.timeOfDay=.38;SETTINGS.dropOnDeath=true;if(typeof _bwResetState==='function')_bwResetState();}if(SETTINGS.worldType==='skywars'){SETTINGS.gameMode='survival';SETTINGS.difficulty='normal';SETTINGS.friendlyFire=true;SETTINGS.dayCycle=false;SETTINGS.timeOfDay=.36;SETTINGS.dropOnDeath=true;if(typeof _swResetState==='function')_swResetState();}
   world=new World(SETTINGS.seedStr,SETTINGS.worldType);_dimStore.overworld=null;_dimStore.nether=null;player.netherSpawn=null;player.portalT=0;player.portalCD=0;
   player.hp=player.maxHp;player.hunger=player.maxHunger;player.saturation=5;player.oxygen=player.maxOxygen;player.xp=0;player.level=0;if(typeof enchState!=='undefined'){enchState.itemSlot=null;enchState.lapisSlot=null;}player.flying=false;
-  const loaded=!isNew&&loadWorldState(meta.id,true);
+  const _skipVoxelInit=SETTINGS.worldType==='athletic'||SETTINGS.worldType==='bedwars'||SETTINGS.worldType==='skywars';
+  const loaded=!isNew&&SETTINGS.worldType!=='athletic'&&loadWorldState(meta.id,true);
   if(SETTINGS.worldType==='bedwars'||SETTINGS.worldType==='skywars')SETTINGS.dropOnDeath=true;
-  if(!loaded)findSafeSpawn();
-  const sx=Math.floor(player.pos.x/16),sz=Math.floor(player.pos.z/16);
-  for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)world.generateChunk(sx+dx,sz+dz);
-  if(!loaded){
-    const gx=Math.floor(player.pos.x),gz=Math.floor(player.pos.z);
-    for(let y=CHUNK_HEIGHT-2;y>=1;y--)if(ITEMS[world.getBlock(gx,y,gz)]?.solid){player.pos.y=y+1.05;player.spawnPos.copy(player.pos);player.fallPeakY=player.pos.y;break;}
-    if(meta.bonus&&isSurvMode()&&SETTINGS.worldType!=='parkour'&&SETTINGS.worldType!=='bedwars'&&SETTINGS.worldType!=='skywars'){
-      const cx=gx+2,cz=gz,cy=Math.floor(player.pos.y);
-      world.setBlock(cx,cy,cz,B.CHEST,3);world.setBlock(cx,cy,cz+1,B.TORCH,0);
-      const arr=new Array(27).fill(null);
-      arr[0]={id:B.OAK_PLANKS,count:16,dur:0};arr[1]={id:B.STICK,count:8,dur:0};arr[2]={id:B.APPLE,count:4,dur:0};arr[3]={id:B.BREAD,count:3,dur:0};arr[4]={id:B.TORCH,count:8,dur:0};arr[5]={id:B.WOOD_PICK,count:1,dur:65};arr[6]={id:B.WOOD_AXE,count:1,dur:65};arr[7]={id:B.LASSO,count:1,dur:120};arr[8]={id:B.GLIDER,count:1,dur:420};arr[9]={id:B.ALTAR_COMPASS,count:1,dur:0};arr[15]={id:B.WORLD_MAP,count:1,dur:0};if(typeof window._isXmasEventActive==="function"&&window._isXmasEventActive()){arr[10]={id:B.XMAS_TREE_KIT,count:1,dur:0};arr[11]={id:B.CANDY_CANE,count:4,dur:0};arr[12]={id:B.HOT_COCOA,count:2,dur:0};arr[13]={id:B.GIFT_RED,count:2,dur:0};arr[14]={id:B.GIFT_GREEN,count:2,dur:0};}
-      world.chests.set(blockKey(cx,cy,cz),arr);
+  if(!loaded&&SETTINGS.worldType!=='athletic')findSafeSpawn();
+  if(!_skipVoxelInit){
+    const sx=Math.floor(player.pos.x/16),sz=Math.floor(player.pos.z/16),rad=SETTINGS.worldType==='parkour'?2:1;
+    for(let dz=-rad;dz<=rad;dz++)for(let dx=-rad;dx<=rad;dx++)world.generateChunk(sx+dx,sz+dz);
+    if(!loaded){
+      const gx=Math.floor(player.pos.x),gz=Math.floor(player.pos.z);
+      for(let y=CHUNK_HEIGHT-2;y>=1;y--)if(ITEMS[world.getBlock(gx,y,gz)]?.solid){player.pos.y=y+1.05;player.spawnPos.copy(player.pos);player.fallPeakY=player.pos.y;break;}
+      if(meta.bonus&&isSurvMode()&&SETTINGS.worldType!=='parkour'){
+        const cx=gx+2,cz=gz,cy=Math.floor(player.pos.y);
+        world.setBlock(cx,cy,cz,B.CHEST,3);world.setBlock(cx,cy,cz+1,B.TORCH,0);
+        const arr=new Array(27).fill(null);
+        arr[0]={id:B.OAK_PLANKS,count:16,dur:0};arr[1]={id:B.STICK,count:8,dur:0};arr[2]={id:B.APPLE,count:4,dur:0};arr[3]={id:B.BREAD,count:3,dur:0};arr[4]={id:B.TORCH,count:8,dur:0};arr[5]={id:B.WOOD_PICK,count:1,dur:65};arr[6]={id:B.WOOD_AXE,count:1,dur:65};arr[7]={id:B.LASSO,count:1,dur:120};arr[8]={id:B.GLIDER,count:1,dur:420};arr[9]={id:B.ALTAR_COMPASS,count:1,dur:0};arr[15]={id:B.WORLD_MAP,count:1,dur:0};if(typeof window._isXmasEventActive==="function"&&window._isXmasEventActive()){arr[10]={id:B.XMAS_TREE_KIT,count:1,dur:0};arr[11]={id:B.CANDY_CANE,count:4,dur:0};arr[12]={id:B.HOT_COCOA,count:2,dur:0};arr[13]={id:B.GIFT_RED,count:2,dur:0};arr[14]={id:B.GIFT_GREEN,count:2,dur:0};}
+        world.chests.set(blockKey(cx,cy,cz),arr);
+      }
     }
-  }
-  const initList=[];for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const c=world.chunks.get(chunkKey(sx+dx,sz+dz));if(c)initList.push(c);}world.relightBatch(initList);for(const c of initList)buildChunkMeshes(world,c,materials,scene);world.dirtyChunks.clear();world.fluidDirtyChunks.clear();_lastStreamCX=1e9;_lastStreamCZ=1e9;markShadowDirty();if(typeof restoreSavedBoats==='function')restoreSavedBoats();
-  if(SETTINGS.worldType!=='parkour'&&SETTINGS.worldType!=='bedwars'&&SETTINGS.worldType!=='skywars'&&world.dim!=='nether'&&!MP.isClient())for(let k=0;k<8;k++){const a=(k/8)*6.28,d=10+Math.random()*14,mx=Math.floor(player.pos.x+Math.cos(a)*d),mz=Math.floor(player.pos.z+Math.sin(a)*d);for(let y=CHUNK_HEIGHT-4;y>=WATER_LEVEL;y--){const b=world.getBlock(mx,y,mz);if((b===B.GRASS||b===B.SNOW)&&world.getBlock(mx,y+1,mz)===B.AIR){spawnMob(['pig','cow','sheep','chicken'][k%4],mx+.5,y+1,mz+.5);break;}}}
+    const initList=[];for(let dz=-rad;dz<=rad;dz++)for(let dx=-rad;dx<=rad;dx++){const c=world.chunks.get(chunkKey(sx+dx,sz+dz));if(c)initList.push(c);}world.relightBatch(initList);for(const c of initList)buildChunkMeshes(world,c,materials,scene);world.dirtyChunks.clear();world.fluidDirtyChunks.clear();if(typeof restoreSavedBoats==='function')restoreSavedBoats();
+    if(SETTINGS.worldType!=='parkour'&&world.dim!=='nether'&&!MP.isClient())for(let k=0;k<8;k++){const a=(k/8)*6.28,d=10+Math.random()*14,mx=Math.floor(player.pos.x+Math.cos(a)*d),mz=Math.floor(player.pos.z+Math.sin(a)*d);for(let y=CHUNK_HEIGHT-4;y>=WATER_LEVEL;y--){const b=world.getBlock(mx,y,mz);if((b===B.GRASS||b===B.SNOW)&&world.getBlock(mx,y+1,mz)===B.AIR){spawnMob(['pig','cow','sheep','chicken'][k%4],mx+.5,y+1,mz+.5);break;}}}
+  }else{world.dirtyChunks.clear();world.fluidDirtyChunks.clear();}
+  _lastStreamCX=1e9;_lastStreamCZ=1e9;_streamPending=true;markShadowDirty();
   document.getElementById('hud-wname').textContent=SETTINGS.worldName;hudTimer=1;
   document.getElementById('opt-gamemode').value=SETTINGS.gameMode;document.getElementById('opt-diff').value=SETTINGS.difficulty;if(typeof _syncAdminOpts==='function')_syncAdminOpts();if(SETTINGS.worldType==='bedwars'&&typeof _bwOnEnterWorld==='function')_bwOnEnterWorld(meta);else if(typeof _bwClearFx==='function')_bwClearFx();if(SETTINGS.worldType==='skywars'&&typeof _swOnEnterWorld==='function')_swOnEnterWorld(meta);else if(typeof _swClearFx==='function')_swClearFx();const _hcm=document.getElementById('hc-death-modal');if(_hcm)_hcm.classList.remove('show');if(meta.mode==='hardcore'&&meta.dead&&typeof _showHardcoreDeath==='function')setTimeout(()=>_showHardcoreDeath('このハードコアワールドはすでに終了しています'),180);
   _lastVitalsSig='';renderHotbar();renderVitals();if(typeof renderXpBar==='function')renderXpBar();const cur=getActiveInvArray()[selectedSlot];curVmId=-1;updateViewModel(cur?cur.id:0);
 }
 function launchWorld(meta,isNew){if(typeof VER!=='undefined'&&!VER.ok())return;
+  if(meta.wtype!=='athletic'&&window.__AETHER_AR_BRIDGE__)window.__AETHER_AR_BRIDGE__.exit();
   SETTINGS.renderDistance=parseInt(document.getElementById('title-rdist').value,10);
   applyQualityPreset(document.getElementById('select-quality').value);
   document.getElementById('opt-quality').value=SETTINGS.quality;document.getElementById('opt-rdist').value=SETTINGS.renderDistance;document.getElementById('opt-rdist-val').textContent=`${SETTINGS.renderDistance} Chunks`;
-  initWorld(meta,isNew);saveWorldState();if(meta.wtype==='athletic'){if(window.__AETHER_AR_BRIDGE__)window.__AETHER_AR_BRIDGE__.enter();else{setGameState('athletic');const _wt=()=>{if(window.__AETHER_AR_BRIDGE__)window.__AETHER_AR_BRIDGE__.enter();else setTimeout(_wt,90);};_wt();}return;}setGameState('playing');if(!((SETTINGS.worldType==='bedwars'&&(BW.phase==='lobby'||BW.phase==='voting'))||(SETTINGS.worldType==='skywars'&&(SW.phase==='lobby'||SW.phase==='voting'))))requestLock();else if(document.pointerLockElement)try{document.exitPointerLock();}catch(e){}
+  initWorld(meta,isNew);if(meta.wtype!=='athletic')saveWorldState();if(meta.wtype==='athletic'){if(window.__AETHER_AR_BRIDGE__)window.__AETHER_AR_BRIDGE__.enter();else{setGameState('athletic');const _wt=()=>{if(window.__AETHER_AR_BRIDGE__)window.__AETHER_AR_BRIDGE__.enter();else setTimeout(_wt,90);};_wt();}return;}setGameState('playing');if(!((SETTINGS.worldType==='bedwars'&&(BW.phase==='lobby'||BW.phase==='voting'))||(SETTINGS.worldType==='skywars'&&(SW.phase==='lobby'||SW.phase==='voting'))))requestLock();else if(document.pointerLockElement)try{document.exitPointerLock();}catch(e){}
 }
-let _lastStreamCX=1e9,_lastStreamCZ=1e9,_lastStreamR=-1;
+let _lastStreamCX=1e9,_lastStreamCZ=1e9,_lastStreamR=-1,_streamPending=false;
 function streamChunks(force=false){
-  if(!world)return;const _spP=(typeof SPEC!=='undefined'&&SPEC.on)?SPEC.pos:player.pos,pcx=Math.floor(_spP.x/16),pcz=Math.floor(_spP.z/16),R=SETTINGS.renderDistance;
-  if(!force&&pcx===_lastStreamCX&&pcz===_lastStreamCZ&&R===_lastStreamR&&world.dirtyChunks.size===0)return;
+  if(!world||gameState==='athletic'||SETTINGS.worldType==='athletic')return;
+  const _spP=(typeof SPEC!=='undefined'&&SPEC.on)?SPEC.pos:player.pos,pcx=Math.floor(_spP.x/16),pcz=Math.floor(_spP.z/16),R=gameState==='title'?Math.min(SETTINGS.renderDistance,3):SETTINGS.renderDistance;
+  if(!force&&!_streamPending&&pcx===_lastStreamCX&&pcz===_lastStreamCZ&&R===_lastStreamR&&world.dirtyChunks.size===0)return;
   _lastStreamCX=pcx;_lastStreamCZ=pcz;_lastStreamR=R;
   for(const[k,c]of world.chunks)if(Math.abs(c.cx-pcx)>R+2||Math.abs(c.cz-pcz)>R+2){for(const g of['solid','foliage','translucent','water','lava','portal'])if(c.meshes[g]){scene.remove(c.meshes[g]);c.meshes[g].geometry.dispose();}world.lightDirtyChunks.delete(c);world.dirtyChunks.delete(c);world.fluidDirtyChunks.delete(c);world.chunks.delete(k);}
   const jobs=[];for(let dz=-R;dz<=R;dz++)for(let dx=-R;dx<=R;dx++)if(dx*dx+dz*dz<=(R+.5)*(R+.5)){const cx=pcx+dx,cz=pcz+dz,c=world.chunks.get(chunkKey(cx,cz));if(!c||c.meshDirty)jobs.push({cx,cz,d:dx*dx+dz*dz});}
-  if(!jobs.length)return;jobs.sort((a,b)=>a.d-b.d);const t0=performance.now(),bd=gameState==='title'?1.5:1.8,built=[];
-  for(let i=0;i<jobs.length;i++){const{cx,cz}=jobs[i];for(let ndz=-1;ndz<=1;ndz++)for(let ndx=-1;ndx<=1;ndx++)if(!world.chunks.has(chunkKey(cx+ndx,cz+ndz)))world.generateChunk(cx+ndx,cz+ndz);const c=world.chunks.get(chunkKey(cx,cz));if(c)built.push(c);if(performance.now()-t0>bd)break;}
-  if(built.length){world.relightBatch(world.lightDirtyChunks);for(const c of built)if(c.meshDirty){buildChunkMeshes(world,c,materials,scene);world.dirtyChunks.delete(c);world.fluidDirtyChunks.delete(c);}markShadowDirty();}
+  if(!jobs.length){_streamPending=false;return;}
+  _streamPending=true;
+  jobs.sort((a,b)=>a.d-b.d);
+  const t0=performance.now(),bd=gameState==='title'?3.5:5.0,built=[],toLight=new Set();
+  const maxGen=gameState==='title'?1:2;
+  let genCount=0;
+  for(let i=0;i<jobs.length;i++){
+    const{cx,cz}=jobs[i];
+    let ready=true;
+    for(let ndz=-1;ndz<=1;ndz++){
+      for(let ndx=-1;ndx<=1;ndx++){
+        const nk=chunkKey(cx+ndx,cz+ndz);
+        if(!world.chunks.has(nk)){
+          if(genCount>=maxGen||(performance.now()-t0>bd&&genCount>0)){ready=false;break;}
+          world.generateChunk(cx+ndx,cz+ndz);
+          genCount++;
+        }
+      }
+      if(!ready)break;
+    }
+    if(!ready)break;
+    const c=world.chunks.get(chunkKey(cx,cz));
+    if(c){
+      built.push(c);
+      if(c.lightDirty)toLight.add(c);
+      for(const[ox,oz]of[[1,0],[-1,0],[0,1],[0,-1]]){const nb=world.chunks.get(chunkKey(cx+ox,cz+oz));if(nb&&nb.lightDirty)toLight.add(nb);}
+    }
+    if(built.length>=1||performance.now()-t0>bd)break;
+  }
+  if(built.length){
+    if(toLight.size)world.relightBatch(toLight);
+    for(const c of built)if(c.meshDirty){buildChunkMeshes(world,c,materials,scene);world.dirtyChunks.delete(c);world.fluidDirtyChunks.delete(c);}
+    markShadowDirty();
+  }
+  if(jobs.length<=built.length)_streamPending=false;
 }
 function renderSlotEl(el,it,num=null){
   el.innerHTML='';el.classList.toggle('enchanted',!!(it&&it.ench&&Object.keys(it.ench).length>0));if(num!==null){const n=document.createElement('span');n.className='slot-num';n.textContent=num;el.appendChild(n);}if(!it||!it.id)return;
@@ -6101,7 +6178,7 @@ const _bc2i=document.getElementById('btn-cre-to-inv');if(_bc2i){const go=e=>{if(
 const _bi2c=document.getElementById('btn-inv-to-cre');if(_bi2c){const go=e=>{if(e){e.preventDefault();e.stopPropagation();}renderCreativePalette();setGameState('creative_inv');};_bi2c.onclick=go;_bi2c.addEventListener('touchend',go,{passive:false});}
 const _csr=document.getElementById('cre-search');if(_csr)_csr.oninput=()=>renderCreativePalette();
 let _everPL=false;
-document.addEventListener('pointerlockchange',()=>{pointerLocked=document.pointerLockElement===canvas;if(pointerLocked)_everPL=true;const _ovOpen=document.getElementById('bw-shop-modal')?.classList.contains('show')||document.getElementById('hc-death-modal')?.classList.contains('show')||document.getElementById('bw-win-modal')?.classList.contains('show');const _bwLobby=world&&world.worldType==='bedwars'&&BW.phase==='lobby';if(!pointerLocked&&_everPL&&!IS_MOBILE_ACTIVE&&gameState==='playing'&&!window._chatOpen&&!_ovOpen&&!_bwLobby)setGameState('paused');});
+document.addEventListener('pointerlockchange',()=>{pointerLocked=document.pointerLockElement===canvas;if(pointerLocked)_everPL=true;const _ovOpen=document.getElementById('bw-shop-modal')?.classList.contains('show')||document.getElementById('bw-vote-modal')?.classList.contains('show')||document.getElementById('sw-vote-modal')?.classList.contains('show')||document.getElementById('hc-death-modal')?.classList.contains('show')||document.getElementById('bw-win-modal')?.classList.contains('show')||document.getElementById('sw-win-modal')?.classList.contains('show');const _bwLobby=world&&((world.worldType==='bedwars'&&(BW.phase==='lobby'||BW.phase==='voting'))||(world.worldType==='skywars'&&(SW.phase==='lobby'||SW.phase==='voting')));if(!pointerLocked&&_everPL&&!IS_MOBILE_ACTIVE&&gameState==='playing'&&!window._chatOpen&&!_ovOpen&&!_bwLobby)setGameState('paused');});
 
 // Title & World Launcher Bindings
 document.getElementById('title-rdist').oninput=e=>{SETTINGS.renderDistance=parseInt(e.target.value,10);savePrefs();syncPrefsUI();};
@@ -6113,7 +6190,7 @@ document.getElementById('btn-create-start').onclick=()=>{
   const wName=document.getElementById('new-wname').value.trim()||'新たな冒険';
   const wSeed=document.getElementById('new-wseed').value.trim()||('AETHER-'+Math.floor(10000+Math.random()*89999));
   const wMode=document.getElementById('new-wmode').value, wDiff=document.getElementById('new-wdiff').value, wType=document.getElementById('new-wtype').value, bonus=document.getElementById('new-bonus').checked, dropItems=document.getElementById('new-drop-items')?.checked!==false;
-  const _isArena=wType==='bedwars'||wType==='skywars';const _fMode=_isArena?'survival':wMode,_fDiff=wMode==='hardcore'?'hard':(_isArena?'normal':wDiff);const meta={id:'w_'+Date.now(),name:wName,seed:wSeed,mode:_fMode,diff:_fDiff,wtype:wType,bonus:_isArena?false:bonus,dropOnDeath:_isArena?true:dropItems,day:1,lastPlayed:Date.now()};
+  const _isArena=wType==='bedwars'||wType==='skywars'||wType==='athletic';const _fMode=_isArena?'survival':wMode,_fDiff=wMode==='hardcore'?'hard':(_isArena?'normal':wDiff);const meta={id:'w_'+Date.now(),name:wName,seed:wSeed,mode:_fMode,diff:_fDiff,wtype:wType,bonus:_isArena?false:bonus,dropOnDeath:_isArena?true:dropItems,day:1,lastPlayed:Date.now()};
   upsertWorldMeta(meta);
   document.getElementById('menu-create').style.display='none';document.getElementById('menu-home').style.display='block';
   launchWorld(meta,true);
@@ -9415,11 +9492,13 @@ function animate(){
     }
     updateWeather(dt);updateAtmosphere(dt,camera.position,player.eyeUnderwater,player.eyeInLava);streamChunks();
   }
-  if(typeof _bwTick==='function')_bwTick(dt);if(typeof _swTick==='function')_swTick(dt);if(typeof updateDuel==='function')updateDuel(dt);if(typeof updateRuinBoss==='function')updateRuinBoss(dt);if(typeof updateHammerFx==='function')updateHammerFx(dt);if(typeof updateIceBoss==='function')updateIceBoss(dt);if(typeof window._updAltarCompassHud==='function')window._updAltarCompassHud(dt);if(typeof window._updMinimapHud==='function')window._updMinimapHud(dt);
-  if(typeof window._tickTempestFx==='function')window._tickTempestFx(dt);
-  if(typeof window._tickVfxPool==='function')window._tickVfxPool(dt);if(typeof window._tickExpansion==='function')window._tickExpansion(dt);if(typeof window._syncXmasHud==='function')window._syncXmasHud(false,dt);if(player&&player.speedBuffT>0)player.speedBuffT=Math.max(0,player.speedBuffT-dt);particles.update(dt);
-  if(renderer.shadowMap.enabled){_shadowTimer+=dt;if(_shadowDirty||_shadowTimer>1.25||_lastShadowPos.distanceToSquared(player.pos)>100){renderer.shadowMap.needsUpdate=true;_shadowDirty=false;_shadowTimer=0;_lastShadowPos.copy(player.pos);}}
-  if((fpsFrames&31)===0){const _cr=canvas.getBoundingClientRect(),_pr=renderer.getPixelRatio();if(_cr.width>10&&_cr.height>10&&(Math.abs(canvas.width-Math.round(_cr.width*_pr))>2||Math.abs(canvas.height-Math.round(_cr.height*_pr))>2))resizeViewport();}let _shX=0,_shY=0;if(player.camShake>0.002){_shX=(Math.random()-.5)*player.camShake*.09;_shY=(Math.random()-.5)*player.camShake*.09;camera.position.x+=_shX*1.6;camera.position.y+=_shY*1.6;camera.rotation.z+=_shX*.8;player.camShake=Math.max(0,player.camShake-dt*3.2);}if(typeof window._tickSpawnOverlay==='function')window._tickSpawnOverlay(dt);if(typeof window._tickWardVisuals==='function')window._tickWardVisuals(dt);if(typeof window._tickTvVisuals==='function')window._tickTvVisuals(dt);if(gameState!=='td'){if(typeof _renderWaterReflection==='function')_renderWaterReflection();renderer.render(scene,camera);}if(_shX||_shY){camera.position.x-=_shX*1.6;camera.position.y-=_shY*1.6;camera.rotation.z-=_shX*.8;}
+  if(gameState!=='athletic'){
+    if(typeof _bwTick==='function')_bwTick(dt);if(typeof _swTick==='function')_swTick(dt);if(typeof updateDuel==='function')updateDuel(dt);if(typeof updateRuinBoss==='function')updateRuinBoss(dt);if(typeof updateHammerFx==='function')updateHammerFx(dt);if(typeof updateIceBoss==='function')updateIceBoss(dt);if(typeof window._updAltarCompassHud==='function')window._updAltarCompassHud(dt);if(typeof window._updMinimapHud==='function')window._updMinimapHud(dt);
+    if(typeof window._tickTempestFx==='function')window._tickTempestFx(dt);
+    if(typeof window._tickVfxPool==='function')window._tickVfxPool(dt);if(typeof window._tickExpansion==='function')window._tickExpansion(dt);if(typeof window._syncXmasHud==='function')window._syncXmasHud(false,dt);if(player&&player.speedBuffT>0)player.speedBuffT=Math.max(0,player.speedBuffT-dt);particles.update(dt);
+    if(renderer.shadowMap.enabled){_shadowTimer+=dt;if(_shadowDirty||_shadowTimer>1.25||_lastShadowPos.distanceToSquared(player.pos)>100){renderer.shadowMap.needsUpdate=true;_shadowDirty=false;_shadowTimer=0;_lastShadowPos.copy(player.pos);}}
+    if((fpsFrames&31)===0){const _cr=canvas.getBoundingClientRect(),_pr=renderer.getPixelRatio();if(_cr.width>10&&_cr.height>10&&(Math.abs(canvas.width-Math.round(_cr.width*_pr))>2||Math.abs(canvas.height-Math.round(_cr.height*_pr))>2))resizeViewport();}let _shX=0,_shY=0;if(player.camShake>0.002){_shX=(Math.random()-.5)*player.camShake*.09;_shY=(Math.random()-.5)*player.camShake*.09;camera.position.x+=_shX*1.6;camera.position.y+=_shY*1.6;camera.rotation.z+=_shX*.8;player.camShake=Math.max(0,player.camShake-dt*3.2);}if(typeof window._tickSpawnOverlay==='function')window._tickSpawnOverlay(dt);if(typeof window._tickWardVisuals==='function')window._tickWardVisuals(dt);if(typeof window._tickTvVisuals==='function')window._tickTvVisuals(dt);if(typeof _renderWaterReflection==='function')_renderWaterReflection();renderer.render(scene,camera);if(_shX||_shY){camera.position.x-=_shX*1.6;camera.position.y-=_shY*1.6;camera.rotation.z-=_shX*.8;}
+  }else if((fpsFrames&31)===0){const _cr=canvas.getBoundingClientRect(),_pr=renderer.getPixelRatio();if(_cr.width>10&&_cr.height>10&&(Math.abs(canvas.width-Math.round(_cr.width*_pr))>2||Math.abs(canvas.height-Math.round(_cr.height*_pr))>2))resizeViewport();}
 }
 const LOBBY={id:'aethercraft-v3-global-lobby',peer:null,role:'off',conns:new Map(),hubConn:null,presence:new Map(),servers:new Map(),knownServers:new Map(),_dirKey:'aethercraft_pub_dir_v1',_lastSaveK:0,dir:{tot:1,pl:1,sp:0,servers:[]},_rt:null,_hbT:null,_clT:null,_lastSend:0,_busy:false,_dead:false,_loadKnown(){try{const a=JSON.parse(localStorage.getItem(this._dirKey)||'[]');if(Array.isArray(a))for(const s of a)if(s&&s.code)this.knownServers.set(s.code,s);}catch(e){}},_saveKnown(f=false){const n=Date.now();if(!f&&n-this._lastSaveK<30000)return;this._lastSaveK=n;try{localStorage.setItem(this._dirKey,JSON.stringify(Array.from(this.knownServers.values()).sort((a,b)=>(b.lastTs||0)-(a.lastTs||0)).slice(0,24)));}catch(e){}},rememberServer(s,on=1){if(!s||!s.code)return;const cd=MP._normCode(s.code);if(!cd)return;const pv=this.knownServers.get(cd),ch=!pv||pv.name!==s.name||pv.seed!==s.seed||pv.mode!==s.mode||pv.wtype!==s.wtype||pv.ff!==(s.ff?1:0)||pv.max!==(s.max||8),nx={code:cd,name:String(s.name||(pv&&pv.name)||('サーバー '+cd)).slice(0,24),host:String(s.host||(pv&&pv.host)||'Host').slice(0,14),mode:s.mode||(pv&&pv.mode)||'survival',diff:s.diff||(pv&&pv.diff)||'normal',wtype:s.wtype||(pv&&pv.wtype)||'normal',seed:String(s.seed||(pv&&pv.seed)||('SRV-'+cd)).slice(0,40),max:Math.max(2,Math.min(32,s.max|0||(pv&&pv.max)||8)),ff:(s.ff!==undefined?s.ff:(pv&&pv.ff))?1:0,isPub:1,online:on?1:0,lastTs:on?Date.now():((pv&&pv.lastTs)||Date.now())};this.knownServers.set(cd,nx);this._saveKnown(ch||!pv);},getServerMeta(c){const cd=MP._normCode(c);return(this.dir.servers||[]).find(s=>s&&s.code===cd)||this.knownServers.get(cd)||null;},resolveCode(raw){const n=MP._normCode(raw);if(!n)return'';const all=[...(this.dir.servers||[]),...Array.from(this.knownServers.values())],ex=all.find(s=>s&&s.code===n);if(ex)return ex.code;const pn=n.startsWith('PUB-')?n:'PUB-'+n,ep=all.find(s=>s&&s.code===pn);if(ep)return ep.code;if(/^\d{3,6}$/.test(n)){const dm=all.filter(s=>s&&s.code&&s.code.replace(/^PUB-/,'').replace(/[A-Z]$/,'')===n);if(dm.length){dm.sort((a,b)=>(b.online?1:0)-(a.online?1:0)||(b.lastTs||0)-(a.lastTs||0));return dm[0].code;}}return n;},init(){if(this._hbT)return;this._loadKnown();this._hbT=setInterval(()=>{this.sendNow(false);},5000);window.addEventListener('online',()=>{if(!this._dead&&this.role!=='hub'&&(!this.hubConn||!this.hubConn.open))this.connect(true);});const bye=()=>{this._dead=true;clearTimeout(this._rt);clearInterval(this._hbT);clearInterval(this._clT);if(this.peer){try{this.peer.destroy();}catch(e){}this.peer=null;}};window.addEventListener('beforeunload',bye);window.addEventListener('pagehide',bye);setTimeout(()=>{if(!this._dead)this.connect(false);},260);this.render();},
 _schedRetry(){if(this._dead)return;clearTimeout(this._rt);this._rt=setTimeout(()=>{if(!this._dead)this.connect(false);},2400+Math.floor(Math.random()*2100));},
@@ -18725,7 +18804,7 @@ window.AETHER_ENGINE_BRIDGE={
   getPlayerName:()=>(typeof MP!=='undefined'&&MP.name)||'Player',
   getPlayerCount:()=>(typeof MP!=='undefined'&&MP.remotes)?(1+MP.remotes.size):1,
   getActiveMode:()=>SETTINGS.worldType||'normal',
-  isInWorld:()=>gameState==='playing'||gameState==='td',
+  isInWorld:()=>gameState==='playing'||gameState==='athletic',
   releasePointerLock:()=>{if(document.pointerLockElement)try{document.exitPointerLock();}catch(e){}}
 };
 animate();
