@@ -7607,46 +7607,70 @@ function getPlayerLookRay(){
   _lookRC.setFromCamera(_lookNdc,camera);_eyeOrigin.copy(_lookRC.ray.origin);_lookDir.copy(_lookRC.ray.direction).normalize();
   return{origin:_eyeOrigin,dir:_lookDir};
 }
-function _findPlayerJumpBridgeCell(heldDef,target){
+function _findPlayerJumpBridgeCell(heldDef,target,ray=null){
   if(!world||!player||!heldDef||!heldDef.isBlock||!heldDef.solid)return null;
   if(heldDef.shape==='door'||heldDef.shape==='bed'||heldDef.shape==='slab'||heldDef.shape==='stair'||heldDef.shape==='carpet'||heldDef.shape==='plate'||heldDef.shape==='button'||heldDef.shape==='lever'||heldDef.shape==='torch'||heldDef.shape==='furn')return null;
   const pt=player.pitch;
-  if(pt>-0.22||pt<-1.42)return null;
+  if(pt>-0.10||pt<-1.45)return null;
   const hs=Math.hypot(player.vel.x,player.vel.z);
   const movingFwd=!!player.sprinting||hs>2.35;
   if(target){
     if(target.ny!==1)return null;
+    if(!movingFwd&&!player.sneaking&&!mouse.right)return null;
     if(!movingFwd&&player.onGround&&!player.sneaking)return null;
-    if(pt<-1.12&&!movingFwd)return null;
+    if(pt<-1.15&&!movingFwd)return null;
   }
-  const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
-  const baseUnderY=Math.floor(player.pos.y-0.55);
-  const yCands=[];
-  if(!player.onGround&&pt>-0.58&&movingFwd&&(player.pos.y-Math.floor(player.pos.y))>=0.48){
-    const stepY=Math.floor(player.pos.y);
-    if(stepY>0&&stepY<CHUNK_HEIGHT)yCands.push(stepY);
-  }
-  if(baseUnderY>0&&baseUnderY<CHUNK_HEIGHT)yCands.push(baseUnderY);
-  if(!player.onGround&&baseUnderY-1>0)yCands.push(baseUnderY-1);
   const _isSol=(x,y,z)=>{const b=world.getBlock(x,y,z);return!!(b&&!isFluid(b)&&ITEMS[b]&&ITEMS[b].solid);};
   const _isRep=(x,y,z)=>isReplaceableBlock(world.getBlock(x,y,z));
-  const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
-  for(const cy of yCands){
-    for(let d=0.55;d<=2.65;d+=0.35){
-      const cx=Math.floor(player.pos.x+fx*d),cz=Math.floor(player.pos.z+fz*d);
-      if(target&&!movingFwd&&cx===target.x&&cy===target.y+1&&cz===target.z)continue;
-      if(!_isRep(cx,cy,cz))continue;
-      for(const[ox,oz]of dirs){
-        if(_isSol(cx+ox,cy,cz+oz))return{x:cx,y:cy,z:cz,attachX:cx+ox,attachY:cy,attachZ:cz+oz,isStepUp:cy>baseUnderY};
-      }
-      if(cy>1&&_isSol(cx,cy-1,cz))return{x:cx,y:cy,z:cz,attachX:cx,attachY:cy-1,attachZ:cz,isStepUp:cy>baseUnderY};
+  const feetFloorY=Math.floor(player.pos.y-0.55);
+  let planeY;
+  if(typeof player._jbPlaneY==='number'&&Number.isFinite(player._jbPlaneY)){
+    planeY=player._jbPlaneY;
+  }else if(player.onGround){
+    planeY=feetFloorY;
+  }else{
+    const fxF=Math.floor(player.pos.x),fzF=Math.floor(player.pos.z);
+    if(_isSol(fxF,feetFloorY,fzF))planeY=feetFloorY;
+    else if(feetFloorY>1&&_isSol(fxF,feetFloorY-1,fzF))planeY=feetFloorY-1;
+    else planeY=feetFloorY;
+  }
+  if(planeY<=0||planeY>=CHUNK_HEIGHT)return null;
+
+  const rObj=ray||getPlayerLookRay();
+  const roX=rObj.origin.x,roY=rObj.origin.y,roZ=rObj.origin.z;
+  const rdX=rObj.dir.x,rdY=rObj.dir.y,rdZ=rObj.dir.z;
+  const hLen=Math.hypot(rdX,rdZ);
+  const dirX=hLen>0.01?rdX/hLen:-Math.sin(player.yaw);
+  const dirZ=hLen>0.01?rdZ/hLen:-Math.cos(player.yaw);
+
+  let maxAhead=3.85;
+  if(rdY<-0.04){
+    const tPlane=(planeY+1.0-roY)/rdY;
+    if(tPlane>0){
+      const hitX=roX+rdX*tPlane,hitZ=roZ+rdZ*tPlane;
+      const hitAhead=(hitX-player.pos.x)*dirX+(hitZ-player.pos.z)*dirZ;
+      if(hitAhead>0.25)maxAhead=Math.max(0.9,Math.min(4.25,hitAhead+0.45));
     }
+  }
+
+  const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+  const seen=new Set();
+  for(let d=0.35;d<=maxAhead;d+=0.25){
+    const cx=Math.floor(player.pos.x+dirX*d),cz=Math.floor(player.pos.z+dirZ*d);
+    const ck=cx+','+planeY+','+cz;
+    if(seen.has(ck))continue;seen.add(ck);
+    if(target&&!movingFwd&&cx===target.x&&planeY===target.y+1&&cz===target.z)continue;
+    if(!_isRep(cx,planeY,cz))continue;
+    for(const[ox,oz]of dirs){
+      if(_isSol(cx+ox,planeY,cz+oz))return{x:cx,y:planeY,z:cz,attachX:cx+ox,attachY:planeY,attachZ:cz+oz,isStepUp:false,planeY,aheadDist:d};
+    }
+    if(planeY>1&&_isSol(cx,planeY-1,cz))return{x:cx,y:planeY,z:cz,attachX:cx,attachY:planeY-1,attachZ:cz,isStepUp:false,planeY,aheadDist:d};
   }
   return null;
 }
 function handleInteractions(dt,target,mobTarget,ray){
   const barWrap=document.getElementById('mine-bar-wrap'),barFill=document.getElementById('mine-bar-fill'),arr=getActiveInvArray(),held=arr[selectedSlot],heldDef=held?ITEMS[held.id]:null,now=performance.now();
-  if(!mouse.right){player._lassoBtnDown=false;player._boatBtnDown=false;player.isSpyglass=false;player._ckDn=false;player._hmDn=false;player._csDn=false;player._fsDn=false;player._mbDn=false;}
+  if(!mouse.right){player._lassoBtnDown=false;player._boatBtnDown=false;player.isSpyglass=false;player._ckDn=false;player._hmDn=false;player._csDn=false;player._fsDn=false;player._mbDn=false;player._jbPlaneY=null;}
   if(mouse.right&&activeLasso.mode&&held&&held.id===B.LASSO){if(!player._lassoBtnDown){player._lassoBtnDown=true;lastPlaceTime=now;if(activeLasso.mode==='hooked_block'){const _sp=Math.hypot(player.vel.x,player.vel.z),_k=_sp>.1?Math.min(.55,9.5/_sp):0;player.vel.x*=_k;player.vel.z*=_k;player.vel.y=Math.max(-2,Math.min(4.8,player.vel.y*.52));player.lassoBoostUntil=sharedUniforms.uTime.value+0.38;player.lassoSafeUntil=sharedUniforms.uTime.value+2.8;}clearLasso(true);}return;}
   const reb=()=>{flushDirtyChunks();};
 
@@ -7789,7 +7813,7 @@ if(heldDef&&heldDef.food>0&&isSurvMode()&&(player.hunger<player.maxHunger||held.
     }
   }
   if(window.__AAA_SYSTEM__&&typeof window.__AAA_SYSTEM__.onFrameRaycast==="function"){const _aaaAct=window.__AAA_SYSTEM__.onFrameRaycast(target,held,arr,selectedSlot,ray,mouse,now);if(_aaaAct&&_aaaAct.consumed){if(_aaaAct.resetRight)lastPlaceTime=now;if(_aaaAct.resetLeft)lastAttackTime=now;highlightBox.visible=crackMesh.visible=false;barWrap.classList.remove('active');return;}}
-  const _jbEdge=(held&&heldDef&&heldDef.isBlock&&heldDef.solid)?_findPlayerJumpBridgeCell(heldDef,target):null;
+  const _jbEdge=(held&&heldDef&&heldDef.isBlock&&heldDef.solid)?_findPlayerJumpBridgeCell(heldDef,target,ray):null;
   if(!target&&!_jbEdge){highlightBox.visible=crackMesh.visible=false;barWrap.classList.remove('active');mining.prog=0;mining.key='';if(typeof window._updateBldPreview==='function')window._updateBldPreview(null);return;}
   if(target){const b=target.box;highlightBox.visible=true;highlightBox.scale.set(b[3]-b[0],b[4]-b[1],b[5]-b[2]);highlightBox.position.set(target.x+(b[0]+b[3])*.5,target.y+(b[1]+b[4])*.5,target.z+(b[2]+b[5])*.5);if(typeof window._updateBldPreview==='function')window._updateBldPreview(target);}
   else if(_jbEdge){highlightBox.visible=true;highlightBox.scale.set(1.004,1.004,1.004);highlightBox.position.set(_jbEdge.x+0.5,_jbEdge.y+0.5,_jbEdge.z+0.5);crackMesh.visible=false;barWrap.classList.remove('active');mining.prog=0;mining.key='';if(typeof window._updateBldPreview==='function')window._updateBldPreview(null);}
@@ -7840,10 +7864,13 @@ player.swingAnim=Math.max(player.swingAnim,.45);
     }
   }else{mining.prog=0;crackMesh.visible=false;barWrap.classList.remove('active');}
 
-  const _jbFastCd=(heldDef&&heldDef.isBlock&&heldDef.solid&&(_jbEdge||((!player.onGround||player.sprinting)&&player.pitch<=-0.22)))?86:175;
+  const _jbFastCd=(heldDef&&heldDef.isBlock&&heldDef.solid&&(_jbEdge||((!player.onGround||player.sprinting)&&player.pitch<=-0.10)))?78:175;
   if(mouse.right&&now-lastPlaceTime>_jbFastCd&&held&&heldDef&&heldDef.isBlock&&!(MP.isClient()&&!SETTINGS.allowBuild)&&!(typeof DUEL!=='undefined'&&(DUEL.state==='active'||DUEL.state==='countdown'))&&!(world&&world.worldType==='bedwars'&&typeof _bwCanAct==='function'&&!_bwCanAct())&&!(world&&world.worldType==='skywars'&&typeof _swCanAct==='function'&&!_swCanAct())&&!(world&&world.worldType==='athrace')){
     let pid=held.id,pm=0;
-    const _useJb=!!_jbEdge&&(!target||(target.ny===1&&(!player.onGround||player.sprinting)));
+    const _hsNow=Math.hypot(player.vel.x,player.vel.z);
+    const _mvFwdNow=!!player.sprinting||_hsNow>2.35;
+    const _useJb=!!_jbEdge&&(!target||(target.ny===1&&(_mvFwdNow||player._jbPlaneY!==null)));
+    if(!_useJb&&player._jbPlaneY!==null&&_mvFwdNow&&target&&target.ny===1&&target.y>=player._jbPlaneY)return;
     if(!target&&!_useJb)return;
     const hfy=target?(target.hitY-target.y):0.5;
     if(!_useJb&&isSlab(pid)&&target&&target.blockId===pid){const tm=world.getMeta(target.x,target.y,target.z);if((tm===0&&target.ny===1)||(tm===1&&target.ny===-1)){world.setBlock(target.x,target.y,target.z,pid,2);reb();audio.play(heldDef.sound,'place');player.swingAnim=1;lastPlaceTime=now;if(isSurvMode()){held.count--;if(held.count<=0)arr[selectedSlot]=null;renderHotbar();}return;}}
@@ -7867,10 +7894,10 @@ player.swingAnim=Math.max(player.swingAnim,.45);
     const pd=ITEMS[pid],_pr=PLAYER_RADIUS-.04;
     let ov=pd.solid&&player.pos.x+_pr>px&&player.pos.x-_pr<px+1&&player.pos.y+PLAYER_HEIGHT-.05>py&&player.pos.y+.05<py+1&&player.pos.z+_pr>pz&&player.pos.z-_pr<pz+1;
     let _jbStepLift=false;
-    if(ov&&!player.onGround&&pd.solid&&((_useJb&&player.pos.y>=py+0.42&&player.vel.y>-5.5)||(player.pos.y>=py+0.62&&player.vel.y>-9.5))&&!isColliding(player.pos.x,py+1.001,player.pos.z)){
+    if(ov&&!player.onGround&&pd.solid&&((_useJb&&player.pos.y>=py+0.42&&player.vel.y>-6.5)||(player.pos.y>=py+0.62&&player.vel.y>-9.5))&&!isColliding(player.pos.x,py+1.001,player.pos.z)){
       ov=false;_jbStepLift=true;
     }
-    if(!ov){world.setBlock(px,py,pz,pid,pm);if(_jbStepLift){player.pos.y=Math.max(player.pos.y,py+1.001);if(player.vel.y<0){player.vel.y=0;player.onGround=true;}}if(typeof attachShipBlock==='function'){const _ax=_useJb?_jbEdge.attachX:target.x,_ay=_useJb?_jbEdge.attachY:target.y,_az=_useJb?_jbEdge.attachZ:target.z;attachShipBlock(_ax,_ay,_az,px,py,pz,pid,pm);}if(ITEMS[pid]&&ITEMS[pid].shape==='door'&&ITEMS[pid].inCreative!==false)world.setBlock(px,py+1,pz,pid+1,pm);if((pid===B.PUMPKIN||pid===B.JACK_O_LANTERN)&&world.getBlock(px,py-1,pz)===B.IRON_BLOCK&&world.getBlock(px,py-2,pz)===B.IRON_BLOCK){const ax=world.getBlock(px-1,py-1,pz)===B.IRON_BLOCK&&world.getBlock(px+1,py-1,pz)===B.IRON_BLOCK,az=world.getBlock(px,py-1,pz-1)===B.IRON_BLOCK&&world.getBlock(px,py-1,pz+1)===B.IRON_BLOCK;if(ax||az){world.setBlock(px,py,pz,0);world.setBlock(px,py-1,pz,0);world.setBlock(px,py-2,pz,0);if(ax){world.setBlock(px-1,py-1,pz,0);world.setBlock(px+1,py-1,pz,0);}else{world.setBlock(px,py-1,pz-1,0);world.setBlock(px,py-1,pz+1,0);}if(MP.isClient())MP.broadcast({t:'summon',k:'golem',x:px+.5,y:py-2,z:pz+.5});else spawnMob('golem',px+.5,py-2,pz+.5);audio.ironDoor();showToast('🛡️ ゴーレム誕生！');}}if(DOOR_BOT_TO_TOP.has(pid)){world.setBlock(px,py+1,pz,DOOR_BOT_TO_TOP.get(pid),pm);if(world&&world.worldType==='bedwars'&&typeof _bwOnBlockPlaced==='function')_bwOnBlockPlaced(px,py+1,pz);}if(pid===B.BED_FOOT){const _bf=pm&3,[sx,sz]=_bf===0?[0,1]:_bf===1?[0,-1]:_bf===2?[1,0]:[-1,0];world.setBlock(px+sx,py,pz+sz,B.BED_HEAD,pm);if(world&&world.worldType==='bedwars'&&typeof _bwOnBlockPlaced==='function')_bwOnBlockPlaced(px+sx,py,pz+sz);}if(world&&world.worldType==='bedwars'&&typeof _bwOnBlockPlaced==='function')_bwOnBlockPlaced(px,py,pz);if(world&&world.worldType==='skywars'&&typeof _swOnBlockPlaced==='function')_swOnBlockPlaced(px,py,pz);if(typeof window._mirrorBlockOp==='function')window._mirrorBlockOp(px,py,pz,pid,pm);world.scheduleRedstone(px,py,pz);world.scheduleFluid(px,py,pz);reb();audio.play(pd.sound,'place');player.swingAnim=1;lastPlaceTime=now;if(isSurvMode()){held.count--;if(held.count<=0)arr[selectedSlot]=null;renderHotbar();}}
+    if(!ov){world.setBlock(px,py,pz,pid,pm);if(_useJb&&player._jbPlaneY===null)player._jbPlaneY=_jbEdge.planeY;if(_jbStepLift){player.pos.y=Math.max(player.pos.y,py+1.001);if(player.vel.y<0){player.vel.y=0;player.onGround=true;}}if(typeof attachShipBlock==='function'){const _ax=_useJb?_jbEdge.attachX:target.x,_ay=_useJb?_jbEdge.attachY:target.y,_az=_useJb?_jbEdge.attachZ:target.z;attachShipBlock(_ax,_ay,_az,px,py,pz,pid,pm);}if(ITEMS[pid]&&ITEMS[pid].shape==='door'&&ITEMS[pid].inCreative!==false)world.setBlock(px,py+1,pz,pid+1,pm);if((pid===B.PUMPKIN||pid===B.JACK_O_LANTERN)&&world.getBlock(px,py-1,pz)===B.IRON_BLOCK&&world.getBlock(px,py-2,pz)===B.IRON_BLOCK){const ax=world.getBlock(px-1,py-1,pz)===B.IRON_BLOCK&&world.getBlock(px+1,py-1,pz)===B.IRON_BLOCK,az=world.getBlock(px,py-1,pz-1)===B.IRON_BLOCK&&world.getBlock(px,py-1,pz+1)===B.IRON_BLOCK;if(ax||az){world.setBlock(px,py,pz,0);world.setBlock(px,py-1,pz,0);world.setBlock(px,py-2,pz,0);if(ax){world.setBlock(px-1,py-1,pz,0);world.setBlock(px+1,py-1,pz,0);}else{world.setBlock(px,py-1,pz-1,0);world.setBlock(px,py-1,pz+1,0);}if(MP.isClient())MP.broadcast({t:'summon',k:'golem',x:px+.5,y:py-2,z:pz+.5});else spawnMob('golem',px+.5,py-2,pz+.5);audio.ironDoor();showToast('🛡️ ゴーレム誕生！');}}if(DOOR_BOT_TO_TOP.has(pid)){world.setBlock(px,py+1,pz,DOOR_BOT_TO_TOP.get(pid),pm);if(world&&world.worldType==='bedwars'&&typeof _bwOnBlockPlaced==='function')_bwOnBlockPlaced(px,py+1,pz);}if(pid===B.BED_FOOT){const _bf=pm&3,[sx,sz]=_bf===0?[0,1]:_bf===1?[0,-1]:_bf===2?[1,0]:[-1,0];world.setBlock(px+sx,py,pz+sz,B.BED_HEAD,pm);if(world&&world.worldType==='bedwars'&&typeof _bwOnBlockPlaced==='function')_bwOnBlockPlaced(px+sx,py,pz+sz);}if(world&&world.worldType==='bedwars'&&typeof _bwOnBlockPlaced==='function')_bwOnBlockPlaced(px,py,pz);if(world&&world.worldType==='skywars'&&typeof _swOnBlockPlaced==='function')_swOnBlockPlaced(px,py,pz);if(typeof window._mirrorBlockOp==='function')window._mirrorBlockOp(px,py,pz,pid,pm);world.scheduleRedstone(px,py,pz);world.scheduleFluid(px,py,pz);reb();audio.play(pd.sound,'place');player.swingAnim=1;lastPlaceTime=now;if(isSurvMode()){held.count--;if(held.count<=0)arr[selectedSlot]=null;renderHotbar();}}
   }
 }
 
@@ -16193,6 +16220,165 @@ function _botCreatePersonality(seedIdx,level){
     jumpBridgeSkill:jbs,stepUpChance:level==='extra'?0.72:(level==='hard'?0.42:0.18)
   };
 }
+function _botPickBwShopPurchase(b){
+  if(!b||!b.res)return null;
+  const r=b.res;
+  if((b.blocks||0)<16&&r.iron>=4)return{id:'wool',costCur:'iron',cost:4,count:16};
+  if((b.weaponTier||0)<3&&r.emerald>=4)return{id:'dsword',costCur:'emerald',cost:4,count:1};
+  if((b.armorTier||0)<2&&r.emerald>=6)return{id:'darm',costCur:'emerald',cost:6,count:1};
+  if((b.weaponTier||0)<2&&r.gold>=7)return{id:'isword',costCur:'gold',cost:7,count:1};
+  if((b.armorTier||0)<1&&r.gold>=12)return{id:'iarm',costCur:'gold',cost:12,count:1};
+  if((b.gapples||0)<2&&r.gold>=3)return{id:'gapple',costCur:'gold',cost:3,count:1};
+  if(!b.hasBow&&b.level!=='easy'&&r.gold>=12)return{id:'bow',costCur:'gold',cost:12,count:1};
+  if(b.hasBow&&(b.arrows||0)<8&&r.gold>=2)return{id:'arrow',costCur:'gold',cost:2,count:8};
+  if((b.weaponTier||0)<1&&r.iron>=10)return{id:'ssword',costCur:'iron',cost:10,count:1};
+  if(b.level!=='easy'&&(b.fireballs||0)<2&&r.iron>=40)return{id:'fball',costCur:'iron',cost:40,count:1};
+  if(b.level!=='easy'&&(b.snowballs||0)<6&&r.iron>=16)return{id:'snowball',costCur:'iron',cost:16,count:8};
+  if((b.blocks||0)<40&&r.iron>=4)return{id:'wool',costCur:'iron',cost:4,count:16};
+  return null;
+}
+function _botPickBwTeamUpgrade(b,tm){
+  if(!b||!b.res||!tm)return null;
+  const d=b.res.diamond||0;
+  if(d<2)return null;
+  const prot=tm.protection|0,sharp=tm.sharpness|0,forge=tm.forge|0;
+  const pCosts=[2,4,8,16],fCosts=[2,4];
+  if(prot===0&&d>=pCosts[0])return{id:'protection',cost:pCosts[0],nextLv:1};
+  if(sharp<1&&d>=4)return{id:'sharpness',cost:4,nextLv:1};
+  if(forge<2&&d>=fCosts[forge])return{id:'forge',cost:fCosts[forge],nextLv:forge+1};
+  if(prot<4&&d>=pCosts[prot])return{id:'protection',cost:pCosts[prot],nextLv:prot+1};
+  return null;
+}
+function _bwExecuteBotShop(b,tc){
+  if(!b||!b.res)return false;
+  let boughtAny=false;
+  const tm=BW.teams[b.team];
+  for(let k=0;k<8;k++){
+    const upg=_botPickBwTeamUpgrade(b,tm);
+    if(!upg)break;
+    const upgDist=tc?Math.hypot(b.x-(tc.upg[0]+0.5),b.z-(tc.upg[2]+0.5)):0;
+    if(!(BW.rules&&BW.rules.shopAnywhere)&&upgDist>BW_SHOP_RANGE+1.5)break;
+    b.res.diamond-=upg.cost;
+    tm[upg.id]=upg.nextLv;
+    b.shopBoughtCount=(b.shopBoughtCount||0)+1;
+    if(!b.boughtItems)b.boughtItems=[];
+    b.boughtItems.push('upg:'+upg.id);
+    if(typeof MP!=='undefined'&&MP.active())MP.broadcast({t:'bw_upgrade',team:b.team,upg:upg.id,lv:upg.nextLv,label:upg.id+' Lv.'+upg.nextLv});
+    particles.spawn(b.x,b.y+1.4,b.z,0x38bdf8,10,2.5,true);
+    audio.xpLevel();
+    boughtAny=true;
+  }
+  for(let k=0;k<10;k++){
+    const pur=_botPickBwShopPurchase(b);
+    if(!pur)break;
+    const shpDist=tc?Math.hypot(b.x-(tc.shop[0]+0.5),b.z-(tc.shop[2]+0.5)):0;
+    if(!(BW.rules&&BW.rules.shopAnywhere)&&shpDist>BW_SHOP_RANGE+1.5)break;
+    b.res[pur.costCur]-=pur.cost;
+    if(pur.id==='wool'){b.blocks=Math.min(256,(b.blocks||0)+pur.count);}
+    else if(pur.id==='ssword'){b.weaponId=B.STONE_SWORD;b.weaponDmg=Math.max(b.weaponDmg||4,5.5);b.weaponTier=Math.max(b.weaponTier||0,1);if(b.rig)setRigHeldItem(b.rig,B.STONE_SWORD);}
+    else if(pur.id==='isword'){b.weaponId=B.IRON_SWORD;b.weaponDmg=Math.max(b.weaponDmg||4,7);b.weaponTier=Math.max(b.weaponTier||0,2);if(b.rig)setRigHeldItem(b.rig,B.IRON_SWORD);}
+    else if(pur.id==='dsword'){b.weaponId=B.DIAMOND_SWORD;b.weaponDmg=Math.max(b.weaponDmg||4,8.5);b.weaponTier=3;if(b.rig)setRigHeldItem(b.rig,B.DIAMOND_SWORD);}
+    else if(pur.id==='iarm'){b.armorTier=Math.max(b.armorTier||0,1);b.armorArr=[0,B.IRON_CHEST,B.IRON_LEGS,B.IRON_BOOTS];b.chestId=B.IRON_CHEST;if(b.rig)setRigArmor(b.rig,b.armorArr);}
+    else if(pur.id==='darm'){b.armorTier=2;b.armorArr=[0,B.DIAMOND_CHEST,B.DIAMOND_LEGS,B.DIAMOND_BOOTS];b.chestId=B.DIAMOND_CHEST;if(b.rig)setRigArmor(b.rig,b.armorArr);}
+    else if(pur.id==='bow'){b.hasBow=true;}
+    else if(pur.id==='arrow'){b.arrows=Math.min(64,(b.arrows||0)+pur.count);}
+    else if(pur.id==='snowball'){b.snowballs=Math.min(32,(b.snowballs||0)+pur.count);}
+    else if(pur.id==='fball'){b.fireballs=Math.min(8,(b.fireballs||0)+pur.count);}
+    else if(pur.id==='gapple'){b.gapples=Math.min(8,(b.gapples||0)+pur.count);}
+    b.shopBoughtCount=(b.shopBoughtCount||0)+1;
+    b.lastShopAt=performance.now();
+    if(!b.boughtItems)b.boughtItems=[];
+    b.boughtItems.push(pur.id);
+    particles.spawn(b.x,b.y+1.25,b.z,0xfacc15,8,2.2,true);
+    audio.play('wood','pop');
+    boughtAny=true;
+  }
+  return boughtAny;
+}
+function _botTryPickupDrops(b,mode){
+  if(!b||!Array.isArray(drops)||!drops.length)return 0;
+  let picked=0;
+  for(let i=drops.length-1;i>=0;i--){
+    const d=drops[i];
+    if(!d||!d.mesh)continue;
+    if(d.age<Math.max(0.24,d.noPickup||0))continue;
+    const dx=d.mesh.position.x-b.x,dz=d.mesh.position.z-b.z;
+    if(Math.hypot(dx,dz)>1.95||Math.abs((d.physY||d.mesh.position.y)-(b.y+0.65))>1.85)continue;
+    const id=d.id,def=ITEMS[id];
+    let took=false;
+    if(mode==='bedwars'&&b.res){
+      if(id===B.IRON_INGOT){b.res.iron+=d.count;took=true;}
+      else if(id===B.GOLD_INGOT){b.res.gold+=d.count;took=true;}
+      else if(id===B.DIAMOND){b.res.diamond+=d.count;took=true;}
+      else if(id===B.EMERALD){b.res.emerald+=d.count;took=true;}
+      else if(id===B.FIRE_CHARGE){b.fireballs=Math.min(8,(b.fireballs||0)+d.count);took=true;}
+    }
+    if(!took&&def){
+      if(def.isBlock&&def.solid&&!['door','bed','slab','stair','furn','carpet','plate','button','lever','torch'].includes(def.shape)){
+        b.blocks=Math.min(256,(b.blocks||0)+d.count);took=true;
+      }else if(id===B.ARROW){b.arrows=Math.min(64,(b.arrows||0)+d.count);took=true;}
+      else if(id===B.SNOWBALL){b.snowballs=Math.min(32,(b.snowballs||0)+d.count);took=true;}
+      else if(id===B.BOW){b.hasBow=true;took=true;}
+      else if(id===B.GOLDEN_APPLE){b.gapples=Math.min(8,(b.gapples||0)+d.count);took=true;}
+      else if(def.toolKind==='sword'){
+        const nd=(typeof _wpDmg==='function')?_wpDmg(id,def):5;
+        if(nd>(b.weaponDmg||4)){
+          b.weaponId=id;b.weaponDmg=nd;b.weaponTier=Math.max(b.weaponTier||0,def.tier||1);
+          if(b.rig)setRigHeldItem(b.rig,id);
+          took=true;
+        }
+      }else if([B.LEATHER_CHEST,B.IRON_CHEST,B.DIAMOND_CHEST,B.RUBY_CHESTPLATE,B.EMERALD_CHESTPLATE].includes(id)){
+        const armLvl=id===B.DIAMOND_CHEST||id===B.EMERALD_CHESTPLATE||id===B.RUBY_CHESTPLATE?2:(id===B.IRON_CHEST?1:0);
+        if(armLvl>(b.armorTier||0)||(mode==='skywars'&&(b.armor||0)<armLvl*3+2)){
+          b.armorTier=armLvl;
+          if(mode==='skywars')b.armor=Math.max(b.armor||0,armLvl===2?8:(armLvl===1?5:2));
+          b.chestId=id;b.armorArr=[0,id,armLvl>=2?B.DIAMOND_LEGS:(armLvl===1?B.IRON_LEGS:0),armLvl>=2?B.DIAMOND_BOOTS:(armLvl===1?B.IRON_BOOTS:0)];
+          if(b.rig)setRigArmor(b.rig,b.armorArr);
+          took=true;
+        }
+      }
+    }
+    if(took){
+      picked+=d.count;
+      const uid=d.duid;
+      scene.remove(d.mesh);if(d.own)d.mesh.geometry.dispose();drops.splice(i,1);
+      if(typeof MP!=='undefined'&&MP.isHost()){if(MP._netDrops)MP._netDrops.delete(uid);MP.broadcast({t:'drop_del',duid:uid});}
+      particles.spawn(b.x,b.y+0.8,b.z,0xe2e8f0,4,1.5,true);
+      audio.play('grass','pop');
+    }
+  }
+  return picked;
+}
+function _botFindNearestWantedDrop(b,mode,maxR,solidFn){
+  if(!Array.isArray(drops)||!drops.length)return null;
+  let best=null,bestScore=0;
+  for(const d of drops){
+    if(!d||!d.mesh||d.age<Math.max(0.24,d.noPickup||0))continue;
+    const dx=d.mesh.position.x,dy=d.physY||d.mesh.position.y,dz=d.mesh.position.z;
+    const dist=Math.hypot(dx-b.x,dz-b.z);
+    if(dist>maxR||Math.abs(dy-b.y)>3.0)continue;
+    if(!solidFn(dx,dy-0.6,dz))continue;
+    const id=d.id,def=ITEMS[id];
+    let val=0;
+    if(mode==='bedwars'){
+      if(id===B.EMERALD)val=12;
+      else if(id===B.DIAMOND)val=9;
+      else if(id===B.GOLD_INGOT)val=6;
+      else if(id===B.IRON_INGOT)val=((b.blocks||0)<16||((b.res&&b.res.iron)||0)<16)?5:2.5;
+    }
+    if(val===0&&def){
+      if(id===B.GOLDEN_APPLE)val=8;
+      else if(def.isBlock&&def.solid&&(b.blocks||0)<24)val=5;
+      else if(id===B.ARROW&&b.hasBow&&(b.arrows||0)<8)val=4;
+      else if(id===B.SNOWBALL&&(b.snowballs||0)<6)val=3;
+      else if(def.toolKind==='sword'&&((typeof _wpDmg==='function'?_wpDmg(id,def):5)>(b.weaponDmg||4)))val=9;
+    }
+    if(val<=0)continue;
+    const score=val-dist*0.45;
+    if(score>bestScore){bestScore=score;best={x:dx,z:dz,dist};}
+  }
+  return best;
+}
 function _botSelectBwIntent(b,ctx){
   const p=b.personality||_botCreatePersonality(0,b.level||'normal');
   const hThresh=ctx.gapples>0?Math.max(p.cautionHpRatio,0.40):p.cautionHpRatio;
@@ -16205,13 +16391,18 @@ function _botSelectBwIntent(b,ctx){
   const minDwell=p.reactionSec*2.8;
   if((b.stateT||0)>0&&(b.stateT||0)<minDwell&&ctx.nearEnemyDist>4.5&&!(ctx.hasTargetBed&&ctx.tgtBedDist<5.0))return b.aiState||'roam_mid';
   if(ctx.nearEnemyDist<=5.4&&Math.abs(ctx.nearEnemyElevDiff)<14)return 'engage';
-  if(!ctx.hasBlocks||(ctx.matchTime<6.5&&ctx.forgeWaitT>0&&ctx.nearEnemyDist>11)){
-    if(ctx.distToOwnBed<22)return 'gather_gen';
+  const canReachShop=ctx.canShopAnywhere||ctx.distToOwnBed<22;
+  if(canReachShop&&ctx.nearEnemyDist>7.5&&((!ctx.hasBlocks&&ctx.resIron>=4)||ctx.canShopPurchase||ctx.canShopUpgrade)){
+    return 'shop';
   }
-  if(ctx.hasTargetBed){
+  if(ctx.distToOwnBed<24&&((!ctx.hasBlocks&&ctx.resIron<4)||(ctx.matchTime<7.5&&ctx.forgeWaitT>0&&ctx.nearEnemyDist>11))){
+    return 'gather_gen';
+  }
+  if(ctx.hasTargetBed&&(ctx.hasBlocks||ctx.tgtBedDist<11)){
     if(ctx.tgtBedDist<ctx.nearEnemyDist+(p.archetype==='rusher'?14:6)||ctx.nearEnemyDist>ctx.aggroRange)return 'break_bed';
   }
   if(ctx.nearEnemyDist<=ctx.aggroRange+4&&Math.abs(ctx.nearEnemyElevDiff)<18)return 'engage';
+  if(!ctx.hasBlocks)return 'gather_gen';
   return ctx.hasTargetBed?'break_bed':'roam_mid';
 }
 function _botHumanSteer(b,goalDx,goalDz,goalDist,lookDx,lookDz,isBridging,isRetreating,dt){
@@ -16248,22 +16439,28 @@ function _bwSpawnBots(){
   planned.forEach((pb,idx)=>{
     const tc=BW_TEAMS_CFG[pb.team]||BW_TEAMS_CFG.blue;
     const rig=createPlayerRig(pb.name,idx%4,true);
-    const chestId=chestMap[pb.team]||B.DIAMOND_CHEST;
-    setRigArmor(rig,[0,chestId,0,0]);
+    const chestId=chestMap[pb.team]||B.LEATHER_CHEST;
+    const startArm=[0,chestId,0,0];
+    setRigArmor(rig,startArm);
     setRigHeldItem(rig,prof.weaponId);
     const off=(idx%2===0?-0.8:0.8);
     const sx=tc.spawn[0]+off,sy=tc.spawn[1],sz=tc.spawn[2];
     rig.root.position.set(sx,sy,sz);
+    const wTier=prof.level==='extra'?3:(prof.level==='hard'?2:(prof.level==='normal'?1:0));
     BW.bots.push({
       id:pb.id,name:pb.name,team:pb.team,level:prof.level,
       x:sx,y:sy,z:sz,vx:0,vy:0,vz:0,yaw:tc.yaw,pitch:0,onGround:true,
       hp:prof.maxHp,maxHp:prof.maxHp,respawnT:0,eliminated:false,
       hurtT:0,swingT:0,atkCd:0,bridgeCd:0,jumpBridgeCd:0,jumpBridging:false,pillarCd:0,bedDigT:0,lastHitBy:null,lastHitAt:0,
       comboCount:0,comboTimer:0,maxCombo:0,strafeDir:idx%2===0?1:-1,strafeT:0.8+idx*0.25,wTapT:0,jumpCritCd:0,
-      snowCd:1.4,bowCd:2.5,gapples:prof.gapples||0,eatT:0,stuckT:0,lastPX:sx,lastPZ:sz,
+      snowCd:1.4,bowCd:2.5,fbCd:0,eatT:0,stuckT:0,lastPX:sx,lastPZ:sz,
       personality:_botCreatePersonality(idx,prof.level),aiState:'gather_gen',stateT:0,weavePhase:idx*1.4,
-      virtualBlocks:36,forgeWaitT:1.4+(idx%3)*0.55,
-      weaponId:prof.weaponId,chestId,rig
+      blocks:16,arrows:prof.level==='extra'?8:(prof.level==='hard'?4:0),snowballs:prof.level==='extra'?6:0,fireballs:0,
+      gapples:prof.gapples||0,hasBow:prof.level==='hard'||prof.level==='extra',
+      res:{iron:0,gold:0,diamond:0,emerald:0},
+      weaponId:prof.weaponId,weaponDmg:prof.dmg,weaponTier:wTier,
+      armorTier:0,armorArr:startArm,chestId,
+      forgeWaitT:1.4+(idx%3)*0.55,shopBoughtCount:0,boughtItems:[],rig
     });
   });
 }
@@ -16272,10 +16469,21 @@ function _bwKillBot(bot,attacker,cause='倒された'){
   if(!bot||bot.eliminated||bot.respawnT>0)return;
   bot.hurtT=0;bot.swingT=0;
   particles.boom(bot.x,bot.y+1.0,bot.z,.65,new THREE.Color((BW_TEAMS_CFG[bot.team]||BW_TEAMS_CFG.blue).hex).getHex());
+  const tc=BW_TEAMS_CFG[bot.team]||BW_TEAMS_CFG.blue;
   if(bot.y>=46){
-    spawnDrop(bot.x,bot.y+.6,bot.z,B.IRON_INGOT,4,{vx:(Math.random()-.5)*2.4,vy:2.8,vz:(Math.random()-.5)*2.4});
-    spawnDrop(bot.x,bot.y+.6,bot.z,B.GOLD_INGOT,1,{vx:(Math.random()-.5)*2.4,vy:2.8,vz:(Math.random()-.5)*2.4});
+    const r=bot.res||{iron:0,gold:0,diamond:0,emerald:0};
+    if((r.iron|0)>0)spawnDrop(bot.x,bot.y+.6,bot.z,B.IRON_INGOT,r.iron|0,{vx:(Math.random()-.5)*2.4,vy:2.8,vz:(Math.random()-.5)*2.4});
+    if((r.gold|0)>0)spawnDrop(bot.x,bot.y+.6,bot.z,B.GOLD_INGOT,r.gold|0,{vx:(Math.random()-.5)*2.4,vy:2.8,vz:(Math.random()-.5)*2.4});
+    if((r.diamond|0)>0)spawnDrop(bot.x,bot.y+.6,bot.z,B.DIAMOND,r.diamond|0,{vx:(Math.random()-.5)*2.4,vy:2.8,vz:(Math.random()-.5)*2.4});
+    if((r.emerald|0)>0)spawnDrop(bot.x,bot.y+.6,bot.z,B.EMERALD,r.emerald|0,{vx:(Math.random()-.5)*2.4,vy:2.8,vz:(Math.random()-.5)*2.4});
+    if((bot.blocks|0)>0)spawnDrop(bot.x,bot.y+.6,bot.z,tc.wool,Math.min(32,bot.blocks|0),{vx:(Math.random()-.5)*2.4,vy:2.8,vz:(Math.random()-.5)*2.4});
+    if((bot.arrows|0)>0)spawnDrop(bot.x,bot.y+.6,bot.z,B.ARROW,bot.arrows|0,{vx:(Math.random()-.5)*2.4,vy:2.8,vz:(Math.random()-.5)*2.4});
+    if((bot.snowballs|0)>0)spawnDrop(bot.x,bot.y+.6,bot.z,B.SNOWBALL,bot.snowballs|0,{vx:(Math.random()-.5)*2.4,vy:2.8,vz:(Math.random()-.5)*2.4});
+    if((bot.fireballs|0)>0)spawnDrop(bot.x,bot.y+.6,bot.z,B.FIRE_CHARGE,bot.fireballs|0,{vx:(Math.random()-.5)*2.4,vy:2.8,vz:(Math.random()-.5)*2.4});
+    if((bot.gapples|0)>0)spawnDrop(bot.x,bot.y+.6,bot.z,B.GOLDEN_APPLE,bot.gapples|0,{vx:(Math.random()-.5)*2.4,vy:2.8,vz:(Math.random()-.5)*2.4});
   }
+  bot.res={iron:0,gold:0,diamond:0,emerald:0};
+  bot.blocks=0;bot.arrows=0;bot.snowballs=0;bot.fireballs=0;bot.gapples=0;bot.jumpBridging=false;bot._wantPillar=false;
   const credited=(attacker===null&&(!bot.lastHitBy||performance.now()-bot.lastHitAt<8000))?null:attacker;
   if(credited===null||(bot.lastHitBy===null&&performance.now()-bot.lastHitAt<8000)){
     BW.stats.kills++;
@@ -16310,7 +16518,11 @@ function _bwHitBot(bot,dmg,kx,kz,crit=false,attacker=null){
   if(!bot||bot.eliminated||bot.respawnT>0||BW.phase!=='active')return false;
   if(attacker===null&&bot.team===BW.myTeam)return false;
   if(attacker&&attacker.team===bot.team)return false;
-  const finalDmg=Math.max(1,Math.round(dmg));
+  const tm=BW.teams[bot.team];
+  const protLv=(tm&&tm.protection)|0;
+  const armRed=bot.armorTier===2?0.42:(bot.armorTier===1?0.24:0.08);
+  const red=Math.min(0.68,armRed+protLv*0.06);
+  const finalDmg=Math.max(1,Math.round(dmg*(1-red)));
   bot.hp=Math.max(0,bot.hp-finalDmg);
   bot.hurtT=0.30;
   if(bot.rig)bot.rig.hurtT=0.30;
@@ -16469,7 +16681,11 @@ function _bwTickBots(dt,tNow){
           const tc=BW_TEAMS_CFG[b.team]||BW_TEAMS_CFG.blue;
           b.x=tc.spawn[0];b.y=tc.spawn[1];b.z=tc.spawn[2];
           b.vx=b.vy=b.vz=0;b.hp=b.maxHp;b.yaw=tc.yaw;b.bedDigT=0;b.onGround=true;b.comboCount=0;b.comboTimer=0;b.wTapT=0;b.jumpCritCd=0;
-          if(b.rig)b.rig.root.visible=true;
+          b.blocks=16;b.arrows=0;b.snowballs=0;b.fireballs=0;b.gapples=0;
+          b.res={iron:0,gold:0,diamond:0,emerald:0};
+          b.weaponId=prof.weaponId;b.weaponDmg=prof.dmg;
+          b.weaponTier=prof.level==='extra'?3:(prof.level==='hard'?2:(prof.level==='normal'?1:0));
+          if(b.rig){setRigHeldItem(b.rig,b.weaponId);b.rig.root.visible=true;}
         }else{
           b.eliminated=true;
           if(tm&&!_bwHasAliveMemberOnTeam(b.team))tm.eliminated=true;
@@ -16489,9 +16705,14 @@ function _bwTickBots(dt,tNow){
     if(b.jumpCritCd>0)b.jumpCritCd-=dt;
     if(b.snowCd>0)b.snowCd-=dt;
     if(b.bowCd>0)b.bowCd-=dt;
+    if(b.fbCd>0)b.fbCd-=dt;
     if(b.forgeWaitT>0)b.forgeWaitT=Math.max(0,b.forgeWaitT-dt);
     b.stateT=(b.stateT||0)+dt;
     if(b.comboTimer>0){b.comboTimer-=dt;if(b.comboTimer<=0)b.comboCount=0;}
+
+    // Pick up real ground drops near bot
+    _botTryPickupDrops(b,'bedwars');
+
     if(b.gapples>0&&b.hp<=b.maxHp*0.44&&b.hurtT<=0){
       b.gapples--;b.hp=Math.min(b.maxHp,b.hp+8);
       particles.spawn(b.x,b.y+1.3,b.z,0xfacc15,12,2.6,true);
@@ -16542,10 +16763,15 @@ function _bwTickBots(dt,tNow){
       if(d<tgtBedDist){tgtBedDist=d;tgtBedTid=tid;}
     }
 
-    // 2. Human-like tactical state selection
+    // 2. Human-like tactical state selection + finite economy / shop awareness
     const distToOwnBed=Math.hypot(myBedX-b.x,myBedZ-b.z);
+    const shopPur=_botPickBwShopPurchase(b);
+    const shopUpg=_botPickBwTeamUpgrade(b,myTm);
+    const resObj=b.res||{iron:0,gold:0,diamond:0,emerald:0};
     const nextState=_botSelectBwIntent(b,{
-      hpRatio:b.hp/Math.max(1,b.maxHp),gapples:b.gapples||0,hasBlocks:(b.virtualBlocks||1)>0,
+      hpRatio:b.hp/Math.max(1,b.maxHp),gapples:b.gapples||0,hasBlocks:(b.blocks||0)>0,
+      resIron:resObj.iron||0,canShopPurchase:!!shopPur,canShopUpgrade:!!shopUpg,
+      canShopAnywhere:!!(BW.rules&&BW.rules.shopAnywhere),
       forgeWaitT:b.forgeWaitT||0,ownBedAlive:!!(myTm&&myTm.bedAlive),distToOwnBed,
       enemyNearOwnBedDist,nearEnemyDist:nearDist,nearEnemyElevDiff:nearEnemy?(nearEnemy.y-b.y):0,
       tgtBedDist,hasTargetBed:!!tgtBedTid,aggroRange:prof.aggroRange,matchTime:BW.matchTime||0
@@ -16565,10 +16791,17 @@ function _bwTickBots(dt,tNow){
         if(_botHasGroundAt(candX,b.y,candZ,_bwBotSolid)){goalX=candX;goalZ=candZ;}
         else{goalX=0.5;goalZ=0.5;}
       }
-      b.virtualBlocks=Math.min(64,(b.virtualBlocks||20)+dt*4);
+    }else if(b.aiState==='shop'){
+      const wantUpg=!!shopUpg&&(!shopPur||shopUpg.cost<=(b.res.diamond||0));
+      const targetStand=wantUpg?myTC.upg:myTC.shop;
+      goalX=targetStand[0]+0.5;goalZ=targetStand[2]+0.5;
+      if((BW.rules&&BW.rules.shopAnywhere)||Math.hypot(goalX-b.x,goalZ-b.z)<=BW_SHOP_RANGE+0.6){
+        _bwExecuteBotShop(b,myTC);
+      }
     }else if(b.aiState==='gather_gen'){
-      goalX=myTC.forge[0]+0.5;goalZ=myTC.forge[2]+0.5;
-      if(Math.hypot(goalX-b.x,goalZ-b.z)<2.2){b.virtualBlocks=Math.min(64,(b.virtualBlocks||0)+dt*14);}
+      const nearDrop=_botFindNearestWantedDrop(b,'bedwars',8.5,_bwBotSolid);
+      if(nearDrop){goalX=nearDrop.x;goalZ=nearDrop.z;}
+      else{goalX=myTC.forge[0]+0.5;goalZ=myTC.forge[2]+0.5;}
     }else if(b.aiState==='engage'&&nearEnemy){
       goalX=nearEnemy.x;goalZ=nearEnemy.z;chasingActor=true;
     }else if(b.aiState==='break_bed'&&tgtBedTid){
@@ -16578,8 +16811,12 @@ function _bwTickBots(dt,tNow){
     }else if(nearEnemy&&nearDist<=prof.aggroRange){
       goalX=nearEnemy.x;goalZ=nearEnemy.z;chasingActor=true;
     }else{
-      const em=BW_EM_GENS[((b.id&&b.id.charCodeAt(b.id.length-1))||0)%BW_EM_GENS.length]||[0.5,BW_Y+1,0.5];
-      goalX=em[0]+0.5;goalZ=em[2]+0.5;
+      const nearDrop=_botFindNearestWantedDrop(b,'bedwars',9.0,_bwBotSolid);
+      if(nearDrop){goalX=nearDrop.x;goalZ=nearDrop.z;}
+      else{
+        const em=BW_EM_GENS[((b.id&&b.id.charCodeAt(b.id.length-1))||0)%BW_EM_GENS.length]||[0.5,BW_Y+1,0.5];
+        goalX=em[0]+0.5;goalZ=em[2]+0.5;
+      }
     }
 
     // Route via center along cardinal sky axes so bots cleanly build/cross sky bridges
@@ -16587,7 +16824,7 @@ function _bwTickBots(dt,tNow){
     const distFromCenter=Math.hypot(b.x-0.5,b.z-0.5);
     const goalFromCenter=Math.hypot(goalX-0.5,goalZ-0.5);
     const sameSide=(b.x*goalX+b.z*goalZ)>220;
-    if(!chasingActor&&!isRetreating&&distFromCenter>11&&goalFromCenter>12&&!sameSide){
+    if(!chasingActor&&!isRetreating&&b.aiState!=='shop'&&distFromCenter>11&&goalFromCenter>12&&!sameSide){
       wpX=0.5;wpZ=0.5;
       if(myTC&&Math.abs(myTC.cx)>10&&Math.abs(b.z-0.5)>1.2){wpX=b.x;wpZ=0.5;}
       else if(myTC&&Math.abs(myTC.cz)>10&&Math.abs(b.x-0.5)>1.2){wpX=0.5;wpZ=b.z;}
@@ -16600,7 +16837,7 @@ function _bwTickBots(dt,tNow){
     const dx=wpX-b.x,dz=wpZ-b.z,dist=Math.hypot(dx,dz);
     let moveX=0,moveZ=0,spdMult=1.0;
     const nearEdgeGap=dist>0.5&&!_botHasGroundAt(b.x+(dx/dist)*1.1,b.y,b.z+(dz/dist)*1.1,_bwBotSolid);
-    const inActiveBridge=!!b.jumpBridging||nearEdgeGap;
+    const inActiveBridge=(b.blocks>0)&&(!!b.jumpBridging||nearEdgeGap);
     if(dist>0.45){
       const fx=dx/dist,fz=dz/dist;
       if(chasingActor&&nearEnemy&&nearDist<4.8&&Math.abs(nearEnemy.y-b.y)<2.8&&!isRetreating){
@@ -16623,7 +16860,7 @@ function _bwTickBots(dt,tNow){
         const st=_botHumanSteer(b,dx,dz,dist,undefined,undefined,inActiveBridge,isRetreating,dt);
         moveX=st.mx;moveZ=st.mz;b.yaw=st.yaw;b.pitch=st.pitch;spdMult=st.spdMult;
       }
-      const _stBW=_botSteerAroundWall(b,moveX,moveZ,_bwBotSolid,false);
+      const _stBW=_botSteerAroundWall(b,moveX,moveZ,_bwBotSolid,(b.blocks||0)<=0);
       if(_stBW.canJump&&b.onGround){b.vy=7.5;b.onGround=false;}
       else if(_stBW.steered){moveX=_stBW.x;moveZ=_stBW.z;b.yaw=_botTurnTowards(b.yaw,Math.atan2(-moveX,-moveZ),(b.personality?b.personality.turnSpeed:9)*dt);}
     }else{
@@ -16631,11 +16868,17 @@ function _bwTickBots(dt,tNow){
       b.yaw=stIdle.yaw;b.pitch=stIdle.pitch;
     }
 
-    if(nearEnemy&&b.level==='extra'&&b.snowCd<=0&&nearDist>5.2&&nearDist<16.5){
-      b.snowCd=prof.snowCd||1.4;
+    // Finite ranged ammo: fireballs, snowballs, bow arrows
+    if(nearEnemy&&(b.fireballs||0)>0&&(b.fbCd||0)<=0&&nearDist>7.5&&nearDist<24&&typeof shootFireball==='function'){
+      b.fireballs--;b.fbCd=3.2;
+      const dxF=nearEnemy.x-b.x,dzF=nearEnemy.z-b.z,dyF=(nearEnemy.y+0.9)-(b.y+1.45),dF=Math.hypot(dxF,dyF,dzF)||1;
+      shootFireball(b.x+dxF/dF*1.2,b.y+1.45,b.z+dzF/dF*1.2,dxF/dF,dyF/dF,dzF/dF,false);
+      b.swingT=Math.max(b.swingT,0.75);
+    }else if(nearEnemy&&(b.snowballs||0)>0&&b.snowCd<=0&&nearDist>5.2&&nearDist<16.5){
+      b.snowballs--;b.snowCd=prof.snowCd||1.4;
       _bwBotThrowSnow(b,nearEnemy.x,nearEnemy.y+1.0,nearEnemy.z);
-    }else if(nearEnemy&&(b.level==='extra'||b.level==='hard')&&b.bowCd<=0&&nearDist>11&&nearDist<30){
-      b.bowCd=prof.bowCd||2.5;
+    }else if(nearEnemy&&b.hasBow&&(b.arrows||0)>0&&b.bowCd<=0&&nearDist>11&&nearDist<30){
+      b.arrows--;b.bowCd=prof.bowCd||2.5;
       const dxB=nearEnemy.x-b.x,dzB=nearEnemy.z-b.z,dyB=(nearEnemy.y+1.05)-(b.y+1.45),dB=Math.hypot(dxB,dzB)||1;
       shootArrow(b.x,b.y+1.45,b.z,dxB/dB*28,(dyB/dB)*28+dB*0.18,dzB/dB*28,false,b.level==='extra'?6:4,false,{ownerBot:b,ownerName:b.name});
       audio.bow();
@@ -16652,7 +16895,9 @@ function _bwTickBots(dt,tNow){
         b.atkCd=(b.comboCount<prof.comboCap)?Math.max(0.60,prof.comboCd):Math.max(0.70,prof.atkCd);
         b.wTapT=0.14;b.swingT=1.0;
         const isCrit=(!b.onGround&&b.vy<-0.4)||(Math.random()<prof.critChance*(b.comboCount>=2?0.75:0.4));
-        const comboDmg=Math.round((prof.dmg+(b.comboCount-1)*0.55)*(isCrit?1.32:1));
+        const teamSharp=(myTm&&myTm.sharpness?myTm.sharpness*1.25:0);
+        const baseWep=b.weaponDmg||prof.dmg;
+        const comboDmg=Math.round((baseWep+teamSharp+(b.comboCount-1)*0.55)*(isCrit?1.32:1));
         const klen=Math.max(.1,nearDist),kx=(nearEnemy.x-b.x)/klen,kz=(nearEnemy.z-b.z)/klen;
         const kbMul=b.comboCount>=2?1.14:1.0;
         const _ruleKb=(BW.rules&&BW.rules.kbMult)||1;
@@ -16720,11 +16965,11 @@ function _bwTickBots(dt,tNow){
       b.wallDigT=Math.max(0,(b.wallDigT||0)-dt);
     }
 
-    // Jump-Bridging & classic sky bridging
+    // Jump-Bridging & classic sky bridging (strictly requires finite blocks)
     let holdEdge=false;
     const tcWool=(BW_TEAMS_CFG[b.team]||BW_TEAMS_CFG.blue).wool;
     if(b.jumpBridging){
-      if(b.hurtT>0.05||b.vy<-5.5||b.y<BW_Y-1.5||(moveX===0&&moveZ===0)){
+      if(b.hurtT>0.05||(b.blocks||0)<=0||b.vy<-5.5||b.y<BW_Y-1.5||(moveX===0&&moveZ===0)){
         b.jumpBridging=false;
       }else{
         b.pitch=-0.72;
@@ -16732,7 +16977,7 @@ function _bwTickBots(dt,tNow){
         const c0x=Math.floor(b.x+moveX*0.32),c0z=Math.floor(b.z+moveZ*0.32);
         const c1x=Math.floor(b.x+moveX*0.95),c1z=Math.floor(b.z+moveZ*0.95);
         for(const[bxp,bzp]of[[c0x,c0z],[c1x,c1z]]){
-          if(Math.abs(bxp)<=62&&Math.abs(bzp)<=62&&world.getBlock(bxp,jbY,bzp)===B.AIR){
+          if((b.blocks||0)>0&&Math.abs(bxp)<=62&&Math.abs(bzp)<=62&&world.getBlock(bxp,jbY,bzp)===B.AIR){
             const adj=_bwBotSolid(bxp+1.5,jbY,bzp+0.5)||_bwBotSolid(bxp-0.5,jbY,bzp+0.5)||_bwBotSolid(bxp+0.5,jbY,bzp+1.5)||_bwBotSolid(bxp+0.5,jbY,bzp-0.5)||_bwBotSolid(bxp+0.5,jbY-0.5,bzp+0.5);
             if(adj){
               world.setBlock(bxp,jbY,bzp,tcWool,0,true,true);
@@ -16740,15 +16985,14 @@ function _bwTickBots(dt,tNow){
               if(typeof MP!=='undefined'&&MP.isHost()&&MP.active())MP.broadcast({t:'blk',dm:world.dim||'overworld',x:bxp,y:jbY,z:bzp,id:tcWool,m:0});
               particles.spawn(bxp+0.5,jbY+0.5,bzp+0.5,particles.colorOf(tcWool),3,1.4);
               audio.play('cloth','place');
-              dirtyFlushed=true;
+              dirtyFlushed=true;b.blocks=Math.max(0,(b.blocks||0)-1);
               b.swingT=Math.max(b.swingT,0.68);
             }
           }
         }
         if(b.onGround){
-          // Chain another jump-bridge hop if still facing void ahead
           const stillGap=!_bwBotSolid(b.x+moveX*0.85,b.y-0.55,b.z+moveZ*0.85)&&!_bwBotSolid(b.x+moveX*0.85,b.y-1.55,b.z+moveZ*0.85);
-          if(stillGap&&b.y>=BW_Y+0.4&&b.y<=BW_Y+6){b.vy=7.45;b.onGround=false;b.jumpBridgeCd=prof.bridgeCd*0.72;}
+          if(stillGap&&(b.blocks||0)>0&&b.y>=BW_Y+0.4&&b.y<=BW_Y+6){b.vy=7.45;b.onGround=false;b.jumpBridgeCd=prof.bridgeCd*0.72;}
           else b.jumpBridging=false;
         }
       }
@@ -16758,14 +17002,14 @@ function _bwTickBots(dt,tNow){
       const fx=Math.floor(lx),fz=Math.floor(lz);
       const adjSolid=_bwBotSolid(fx+1.5,BW_Y,fz+0.5)||_bwBotSolid(fx-0.5,BW_Y,fz+0.5)||_bwBotSolid(fx+0.5,BW_Y,fz+1.5)||_bwBotSolid(fx+0.5,BW_Y,fz-0.5);
       if(adjSolid&&!_bwBotSolid(lx,b.y-0.55,lz)&&!_bwBotSolid(lx,b.y-1.55,lz)){
-        if(b.y>=BW_Y+0.4&&b.y<=BW_Y+2.5&&Math.abs(fx)<=62&&Math.abs(fz)<=62){
+        if((b.blocks||0)>0&&b.y>=BW_Y+0.4&&b.y<=BW_Y+2.5&&Math.abs(fx)<=62&&Math.abs(fz)<=62&&world.getBlock(fx,BW_Y,fz)===B.AIR){
           const pJb=(b.personality?b.personality.jumpBridgeSkill:0.38);
           const yawDiff=Math.abs(_botNormYaw(Math.atan2(-moveX,-moveZ)-b.yaw));
           if((b.jumpBridgeCd||0)<=0&&yawDiff<0.62&&!_bwBotSolid(b.x,b.y+1.85,b.z)&&Math.random()<pJb){
             world.setBlock(fx,BW_Y,fz,tcWool,0,true,true);
             _bwOnBlockPlaced(fx,BW_Y,fz);
             if(typeof MP!=='undefined'&&MP.isHost()&&MP.active())MP.broadcast({t:'blk',dm:world.dim||'overworld',x:fx,y:BW_Y,z:fz,id:tcWool,m:0});
-            dirtyFlushed=true;
+            dirtyFlushed=true;b.blocks=Math.max(0,(b.blocks||0)-1);
             b._jbY=BW_Y;b.jumpBridging=true;b.vy=7.45;b.onGround=false;
             b.jumpBridgeCd=prof.bridgeCd*0.72;b.bridgeCd=prof.bridgeCd;
             b.pitch=-0.72;b.swingT=Math.max(b.swingT,0.72);
@@ -16773,12 +17017,14 @@ function _bwTickBots(dt,tNow){
           }else if(b.bridgeCd<=0){
             world.setBlock(fx,BW_Y,fz,tcWool,0,true,true);
             _bwOnBlockPlaced(fx,BW_Y,fz);
-            dirtyFlushed=true;
+            dirtyFlushed=true;b.blocks=Math.max(0,(b.blocks||0)-1);
             b.bridgeCd=prof.bridgeCd;
             b.swingT=Math.max(b.swingT,0.55);
           }else{
             holdEdge=true;
           }
+        }else if((b.blocks||0)<=0){
+          holdEdge=true;
         }
       }
       // Step-up or break wall block
@@ -16802,7 +17048,7 @@ function _bwTickBots(dt,tNow){
       }
     }
 
-    // Vertical block pillaring (縦積み) to climb up to higher enemies or over 2+ block walls
+    // Vertical block pillaring (縦積み) to climb up to higher enemies or over 2+ block walls (uses finite blocks)
     {
       const _bwPTargetY=(chasingActor&&nearEnemy)?nearEnemy.y:(nearEnemy&&nearDist<24?nearEnemy.y:null);
       const _bwWallTall=(moveX!==0||moveZ!==0)&&_bwBotSolid(b.x+moveX*0.68,b.y+0.35,b.z+moveZ*0.68)&&_bwBotSolid(b.x+moveX*0.68,b.y+1.35,b.z+moveZ*0.68);
@@ -16811,7 +17057,7 @@ function _bwTickBots(dt,tNow){
       if(b._wantPillar&&!b.onGround){
         const _pBaseY=Math.floor(b._pillarBaseY!==undefined?b._pillarBaseY:b.y);
         const _px=Math.floor(b.x),_pz=Math.floor(b.z);
-        if(b.hurtT>0.05||b.y>_bwMaxPillarY+1.6||b.vy<-4.0){
+        if(b.hurtT>0.05||(b.blocks||0)<=0||b.y>_bwMaxPillarY+1.6||b.vy<-4.0){
           b._wantPillar=false;
         }else{
           holdEdge=true;
@@ -16821,7 +17067,7 @@ function _bwTickBots(dt,tNow){
             if(typeof MP!=='undefined'&&MP.isHost()&&MP.active())MP.broadcast({t:'blk',dm:world.dim||'overworld',x:_px,y:_pBaseY,z:_pz,id:tcWool,m:0});
             particles.spawn(_px+0.5,_pBaseY+0.5,_pz+0.5,particles.colorOf(tcWool),4,1.6);
             audio.play('cloth','place');
-            dirtyFlushed=true;
+            dirtyFlushed=true;b.blocks=Math.max(0,(b.blocks||0)-1);
             b.y=Math.max(b.y,_pBaseY+1.001);
             b.vy=Math.min(b.vy,0.2);
             b.onGround=true;
@@ -16830,7 +17076,7 @@ function _bwTickBots(dt,tNow){
             b._wantPillar=false;
           }
         }
-      }else if(b.onGround&&!b.jumpBridging&&b.hurtT<=0.05&&(b.pillarCd||0)<=0&&_bwHeadClr&&b.y<_bwMaxPillarY&&Math.abs(b.x)<=62&&Math.abs(b.z)<=62){
+      }else if(b.onGround&&!b.jumpBridging&&b.hurtT<=0.05&&(b.blocks||0)>0&&(b.pillarCd||0)<=0&&_bwHeadClr&&b.y<_bwMaxPillarY&&Math.abs(b.x)<=62&&Math.abs(b.z)<=62){
         const _wantUp=(_bwPTargetY!==null&&_bwPTargetY>b.y+1.35&&nearDist<24)||_bwWallTall;
         if(_wantUp){
           b._pillarBaseY=Math.floor(b.y);
@@ -16878,8 +17124,8 @@ function _bwTickBots(dt,tNow){
     if(b.rig){
       b.rig.root.visible=true;
       const hSpd=Math.hypot(b.vx,b.vz);
-      const heldNow=(b.jumpBridging||b._wantPillar||holdEdge)?tcWool:b.weaponId;
-      updatePlayerRigAnim(b.rig,{x:b.x,y:b.y,z:b.z,yaw:b.yaw,pitch:b.pitch||0,speed:hSpd,sneak:!!holdEdge&&!b._wantPillar,sprint:hSpd>4.4||!!b.jumpBridging,ground:b.onGround,inW:false,fly:false,swing:b.swingT,eat:false,bow:false,held:heldNow,armor:[0,b.chestId,0,0]},dt,tNow);
+      const heldNow=((b.jumpBridging||b._wantPillar||holdEdge)&&(b.blocks||0)>0)?tcWool:b.weaponId;
+      updatePlayerRigAnim(b.rig,{x:b.x,y:b.y,z:b.z,yaw:b.yaw,pitch:b.pitch||0,speed:hSpd,sneak:!!holdEdge&&!b._wantPillar,sprint:hSpd>4.4||!!b.jumpBridging,ground:b.onGround,inW:false,fly:false,swing:b.swingT,eat:false,bow:false,held:heldNow,armor:b.armorArr||[0,b.chestId,0,0]},dt,tNow);
     }
   }
   if(dirtyFlushed)flushDirtyChunks(8);
@@ -17579,7 +17825,7 @@ function _bwTick(dt){
     const myForge=(BW.teams[BW.myTeam]&&BW.teams[BW.myTeam].forge)||0;
     const irInt=(myForge===2?0.9:(myForge===1?1.35:1.9))/gM;
     const goInt=(myForge===2?3.5:(myForge===1?5.0:7.0))/gM;
-    const anyNear=(fx,fz,r)=>{if(Math.hypot(player.pos.x-fx,player.pos.z-fz)<r)return true;if(typeof MP!=='undefined'&&MP.remotes)for(const rm of MP.remotes.values()){if(Math.hypot((rm.tx||0)-fx,(rm.tz||0)-fz)<r)return true;}return false;};
+    const anyNear=(fx,fz,r)=>{if(Math.hypot(player.pos.x-fx,player.pos.z-fz)<r)return true;if(typeof MP!=='undefined'&&MP.remotes)for(const rm of MP.remotes.values()){if(Math.hypot((rm.tx||0)-fx,(rm.tz||0)-fz)<r)return true;}if(BW.bots)for(const bt of BW.bots){if(!bt.eliminated&&bt.respawnT<=0&&Math.hypot(bt.x-fx,bt.z-fz)<r)return true;}return false;};
     BW.genT.iron+=dt;BW.genT.gold+=dt;BW.genT.dia+=dt;BW.genT.em+=dt;
     if(BW.genT.iron>=irInt){BW.genT.iron=0;for(const tid of BW_TEAM_ORDER){const[fx,fy,fz]=BW_TEAMS_CFG[tid].forge;if(anyNear(fx,fz,56))spawnDrop(fx+.5,fy+.5,fz+.5,B.IRON_INGOT,1);}}
     if(BW.genT.gold>=goInt){BW.genT.gold=0;for(const tid of BW_TEAM_ORDER){const[fx,fy,fz]=BW_TEAMS_CFG[tid].forge;if(anyNear(fx,fz,56))spawnDrop(fx+.5,fy+.5,fz+.5,B.GOLD_INGOT,1);}}
@@ -18532,6 +18778,8 @@ function _swSpawnBots(count){
     const rig=createPlayerRig(tmTag+'[BOT] #'+(i+1),cols[spIdx],false);
     const wepId=prof.weaponId||B.IRON_SWORD;
     setRigHeldItem(rig,wepId);
+    const startArm=prof.level==='extra'?[0,B.IRON_CHEST,B.IRON_LEGS,B.IRON_BOOTS]:[0,0,0,0];
+    if(prof.level==='extra')setRigArmor(rig,startArm);
     rig.root.position.set(sp.cx+0.5,SW_CAGE_Y,sp.cz+0.5);
     rig.root.visible=true;
     scene.add(rig.root);
@@ -18543,7 +18791,10 @@ function _swSpawnBots(count){
       state:'loot',aiState:'loot',stateT:0,weavePhase:i*1.3,
       personality:_botCreatePersonality(i,prof.level),
       lootedChests:new Set(),lootT:0,
-      blocks:prof.level==='extra'?48:18,snowballs:prof.level==='extra'?12:4,weaponDmg:prof.dmg,weaponId:wepId,armor:prof.level==='extra'?6:0,
+      blocks:prof.level==='extra'?32:16,snowballs:prof.level==='extra'?8:3,
+      hasBow:prof.level==='extra'||prof.level==='hard',arrows:prof.level==='extra'?8:(prof.level==='hard'?5:0),
+      weaponDmg:prof.dmg,weaponId:wepId,weaponTier:prof.level==='extra'?2:1,
+      armor:prof.level==='extra'?6:0,armorTier:prof.level==='extra'?1:0,chestId:prof.level==='extra'?B.IRON_CHEST:0,armorArr:startArm,
       atkCd:0,bridgeCd:0,jumpBridgeCd:0,jumpBridging:false,pillarCd:0,snowCd:1.2,bowCd:2.5,gapples:prof.gapples||0,hurtT:0,swingT:0,
       stuckT:0,lastPX:sp.cx+0.5,lastPZ:sp.cz+0.5,
       comboCount:0,maxCombo:0,wTapT:0,strafeDir:i%2===0?1:-1,strafeT:1,
@@ -18706,6 +18957,17 @@ function _swEliminateBot(b,cause='奈落'){
   b.alive=false;
   if(b.rig&&b.rig.root)b.rig.root.visible=false;
   particles.spawn(b.x,b.y+1.0,b.z,0xef4444,18,5.0,true);
+  if(b.y>=46){
+    const mpCur=SW_MAPS[SW.mapId]||SW_MAPS.sw_sky_temple;
+    if(b.weaponId)spawnDrop(b.x,b.y+.6,b.z,b.weaponId,1,{vx:(Math.random()-.5)*2.4,vy:2.8,vz:(Math.random()-.5)*2.4});
+    if((b.blocks|0)>0)spawnDrop(b.x,b.y+.6,b.z,mpCur.bridge,Math.min(64,b.blocks|0),{vx:(Math.random()-.5)*2.4,vy:2.8,vz:(Math.random()-.5)*2.4});
+    if((b.snowballs|0)>0)spawnDrop(b.x,b.y+.6,b.z,B.SNOWBALL,b.snowballs|0,{vx:(Math.random()-.5)*2.4,vy:2.8,vz:(Math.random()-.5)*2.4});
+    if((b.arrows|0)>0)spawnDrop(b.x,b.y+.6,b.z,B.ARROW,b.arrows|0,{vx:(Math.random()-.5)*2.4,vy:2.8,vz:(Math.random()-.5)*2.4});
+    if(b.hasBow)spawnDrop(b.x,b.y+.6,b.z,B.BOW,1,{vx:(Math.random()-.5)*2.4,vy:2.8,vz:(Math.random()-.5)*2.4});
+    if((b.gapples|0)>0)spawnDrop(b.x,b.y+.6,b.z,B.GOLDEN_APPLE,b.gapples|0,{vx:(Math.random()-.5)*2.4,vy:2.8,vz:(Math.random()-.5)*2.4});
+    if(b.chestId)spawnDrop(b.x,b.y+.6,b.z,b.chestId,1,{vx:(Math.random()-.5)*2.4,vy:2.8,vz:(Math.random()-.5)*2.4});
+  }
+  b.blocks=0;b.arrows=0;b.snowballs=0;b.gapples=0;b.hasBow=false;b.jumpBridging=false;b._wantPillar=false;
   const byMe=(b.lastAtkId==='local'&&(performance.now()-(b.lastAtkAt||0)<8000));
   if(byMe){
     SW.kills++;
@@ -18823,11 +19085,13 @@ function _swTickBots(dt,tNow){
         b.weavePhase=(b.weavePhase||0)+dt;
         const lookYaw=Math.atan2(b.x,b.z)+Math.sin(b.weavePhase*1.1)*0.18;
         b.yaw=_botTurnTowards(b.yaw,lookYaw,4.5*dt);
-        updatePlayerRigAnim(b.rig,{x:b.x,y:b.y,z:b.z,yaw:b.yaw,pitch:Math.sin(b.weavePhase*0.9)*0.08,speed:0,sneak:false,sprint:false,ground:b.onGround,inW:false,fly:false,swing:0,eat:false,bow:false,held:b.weaponId||B.IRON_SWORD,armor:[0,0,0,0]},dt,tNow);
+        updatePlayerRigAnim(b.rig,{x:b.x,y:b.y,z:b.z,yaw:b.yaw,pitch:Math.sin(b.weavePhase*0.9)*0.08,speed:0,sneak:false,sprint:false,ground:b.onGround,inW:false,fly:false,swing:0,eat:false,bow:false,held:b.weaponId||B.IRON_SWORD,armor:b.armorArr||[0,b.chestId||0,0,0]},dt,tNow);
       }
       continue;
     }
     if(SW.phase!=='active')continue;
+
+    _botTryPickupDrops(b,'skywars');
 
     if(b.gapples>0&&b.hp<=b.maxHp*0.45&&b.hurtT<=0){
       b.gapples--;b.hp=Math.min(b.maxHp,b.hp+8);
@@ -18876,7 +19140,7 @@ function _swTickBots(dt,tNow){
       hpRatio:b.hp/Math.max(1,b.maxHp),gapples:b.gapples||0,
       lootedCount:b.lootedChests.size,hasStarterChest:!!bestC,
       hasTarget:!!tgt,tgtDist,tgtElevDiff:tgt?(tgt.y-b.y):0,
-      hasRanged:(b.snowballs>0)||(b.level==='extra'||b.level==='hard'),aggroRange:prof.aggroRange
+      hasRanged:(b.snowballs>0)||(!!b.hasBow&&(b.arrows||0)>0),aggroRange:prof.aggroRange
     });
     if(nextState!==b.aiState){b.aiState=nextState;b.stateT=0;}
     b.state=b.aiState;
@@ -18892,8 +19156,11 @@ function _swTickBots(dt,tNow){
           b.lootedChests.add(blockKey(bestC.x,bestC.y,bestC.z));
           b.weaponDmg=Math.min(11,b.weaponDmg+(b.level==='extra'?2.0:1.5));
           b.armor=Math.min(14,b.armor+(b.level==='extra'?4.5:3));
-          b.blocks+=32;
-          b.snowballs+=(b.level==='extra'?8:5);
+          b.blocks=Math.min(256,(b.blocks||0)+24);
+          b.snowballs=Math.min(32,(b.snowballs||0)+(b.level==='extra'?8:5));
+          b.arrows=Math.min(64,(b.arrows||0)+6);
+          if(b.level==='extra'||b.level==='hard'||Math.random()<0.55)b.hasBow=true;
+          if(!b.chestId&&b.armor>=4){b.chestId=B.IRON_CHEST;b.armorTier=1;b.armorArr=[0,B.IRON_CHEST,B.IRON_LEGS,B.IRON_BOOTS];if(b.rig)setRigArmor(b.rig,b.armorArr);}
           particles.spawn(bestC.x+0.5,bestC.y+1.0,bestC.z+0.5,0xfacc15,6,2.0);
           audio.play('wood','pop');
         }
@@ -18909,9 +19176,11 @@ function _swTickBots(dt,tNow){
       gz=b.z+sz*4.0+(tdz/tl)*(tgtDist>14?1.8:-1.0);
       wantBridge=false;
     }else if(b.aiState==='engage'&&tgt){
-      gx=tgt.x;gz=tgt.z;wantBridge=(b.blocks>0);
+      gx=tgt.x;gz=tgt.z;wantBridge=((b.blocks||0)>0);
     }else{
-      gx=0.5;gz=0.5;wantBridge=(b.blocks>0);
+      const nearDrop=_botFindNearestWantedDrop(b,'skywars',8.5,_swSolidAt);
+      if(nearDrop){gx=nearDrop.x;gz=nearDrop.z;wantBridge=false;}
+      else{gx=0.5;gz=0.5;wantBridge=((b.blocks||0)>0);}
     }
 
     const isRetreating=b.aiState==='retreat_heal';
@@ -18958,12 +19227,12 @@ function _swTickBots(dt,tNow){
       const ml=Math.hypot(mx,mz)||1;mx/=ml;mz/=ml;
     }
 
-    if(tgt&&b.snowballs>0&&b.snowCd<=0&&tgtDist>5.2&&tgtDist<22){
+    if(tgt&&(b.snowballs||0)>0&&b.snowCd<=0&&tgtDist>5.2&&tgtDist<22){
       b.snowballs--;b.snowCd=prof.snowCd;
       _swBotThrowSnowball(b,tgt.x,tgt.y+1.0,tgt.z);
     }
-    if(tgt&&(b.level==='extra'||b.level==='hard')&&b.bowCd<=0&&tgtDist>10.5&&tgtDist<34){
-      b.bowCd=prof.bowCd||2.2;
+    if(tgt&&b.hasBow&&(b.arrows||0)>0&&b.bowCd<=0&&tgtDist>10.5&&tgtDist<34){
+      b.arrows--;b.bowCd=prof.bowCd||2.2;
       const bdx=tgt.x-b.x,bdz=tgt.z-b.z,bdy=(tgt.y+1.05)-(b.y+1.45),bd=Math.hypot(bdx,bdz)||1;
       shootArrow(b.x,b.y+1.45,b.z,bdx/bd*30,(bdy/bd)*30+bd*0.18,bdz/bd*30,false,b.level==='extra'?6:4,false,{ownerId:b.id,ownerName:b.name});
       audio.bow();
@@ -19052,17 +19321,20 @@ function _swTickBots(dt,tNow){
           b.jumpBridgeCd=prof.bridgeCd*0.72;b.bridgeCd=prof.bridgeCd;
           b.pitch=-0.72;b.swingT=Math.max(b.swingT,0.72);
           audio.play((ITEMS[mp.bridge]&&ITEMS[mp.bridge].sound)||'wood','place');
-        }else if(b.bridgeCd<=0){
+        }else if(b.bridgeCd<=0&&(b.blocks||0)>0){
           let placedAny=false;
           for(const [bxp,bzp] of [[fx2,fz2],[fx1,fz1]]){
+            if((b.blocks||0)<=0)break;
             const adj=_swSolidAt(bxp+1.5,py,bzp+0.5)||_swSolidAt(bxp-0.5,py,bzp+0.5)||_swSolidAt(bxp+0.5,py,bzp+1.5)||_swSolidAt(bxp+0.5,py,bzp-0.5);
             if(adj&&Math.abs(bxp)<=62&&Math.abs(bzp)<=62&&world.getBlock(bxp,py,bzp)===B.AIR){
               world.setBlock(bxp,py,bzp,mp.bridge,0,true,true);
               _swOnBlockPlaced(bxp,py,bzp);
+              b.blocks=Math.max(0,(b.blocks||0)-1);
               placedAny=true;
             }
           }
-          if(placedAny){dirty=true;b.blocks=Math.max(0,b.blocks-1);b.bridgeCd=prof.bridgeCd;b.swingT=0.55;}
+          if(placedAny){dirty=true;b.bridgeCd=prof.bridgeCd;b.swingT=0.55;}
+          if((b.blocks||0)<=0)holdEdge=true;
         }else{
           holdEdge=true;
         }
@@ -19153,7 +19425,7 @@ function _swTickBots(dt,tNow){
       b.rig.root.visible=true;
       const hs=Math.hypot(b.vx,b.vz);
       const heldNow=(b.jumpBridging||b._wantPillar||holdEdge)?mp.bridge:(b.weaponId||B.IRON_SWORD);
-      updatePlayerRigAnim(b.rig,{x:b.x,y:b.y,z:b.z,yaw:b.yaw,pitch:b.pitch||0,speed:hs,sneak:!!holdEdge&&!b._wantPillar,sprint:hs>4.4||!!b.jumpBridging,ground:b.onGround,inW:false,fly:false,swing:b.swingT,hurt:b.hurtT||0,eat:false,bow:false,held:heldNow,armor:[0,0,0,0]},dt,tNow);
+      updatePlayerRigAnim(b.rig,{x:b.x,y:b.y,z:b.z,yaw:b.yaw,pitch:b.pitch||0,speed:hs,sneak:!!holdEdge&&!b._wantPillar,sprint:hs>4.4||!!b.jumpBridging,ground:b.onGround,inW:false,fly:false,swing:b.swingT,hurt:b.hurtT||0,eat:false,bow:false,held:heldNow,armor:b.armorArr||[0,b.chestId||0,0,0]},dt,tNow);
     }
   }
   if(dirty)flushDirtyChunks(8);
@@ -19523,7 +19795,7 @@ window.__AETHER_DEV__={
   swConfirmVote:(skipCd=false)=>_swStartMatch(!!skipCd),
   swRebuildArena:(id)=>_swRebuildArena(id),
   swForceRefill:()=>_swForceRefill(),
-  swGetBots:()=>SW.bots.map(b=>({id:b.id,name:b.name,alive:b.alive,hp:b.hp,maxHp:b.maxHp,state:b.state,aiState:b.aiState||'idle',archetype:b.personality?b.personality.archetype:'balanced',yaw:+b.yaw.toFixed(2),pitch:+(b.pitch||0).toFixed(2),jumpBridging:!!b.jumpBridging,vx:+(b.vx||0).toFixed(2),vz:+(b.vz||0).toFixed(2),looted:b.lootedChests.size,blocks:b.blocks,armor:b.armor,weaponDmg:b.weaponDmg,comboCount:b.comboCount||0,pos:[+b.x.toFixed(2),+b.y.toFixed(2),+b.z.toFixed(2)]})),
+  swGetBots:()=>SW.bots.map(b=>({id:b.id,name:b.name,alive:b.alive,hp:b.hp,maxHp:b.maxHp,state:b.state,aiState:b.aiState||'idle',archetype:b.personality?b.personality.archetype:'balanced',yaw:+b.yaw.toFixed(2),pitch:+(b.pitch||0).toFixed(2),jumpBridging:!!b.jumpBridging,vx:+(b.vx||0).toFixed(2),vz:+(b.vz||0).toFixed(2),looted:b.lootedChests.size,blocks:b.blocks||0,arrows:b.arrows||0,snowballs:b.snowballs||0,hasBow:!!b.hasBow,weaponId:b.weaponId,armor:b.armor,armorTier:b.armorTier||0,weaponDmg:b.weaponDmg,comboCount:b.comboCount||0,pos:[+b.x.toFixed(2),+b.y.toFixed(2),+b.z.toFixed(2)]})),
   swGetCenterProfile:()=>{
     if(!world)return null;
     let maxY=0,blockCount=0;const types={};
@@ -19698,7 +19970,7 @@ window.__AETHER_DEV__={
   bwNearStand:(k='shop')=>_bwNearStand(k),
   bwGetSnowballCount:()=>snowballs.length,
   bwThrowSnowball:(dx=0,dy=0.05,dz=1)=>{shootSnowball(player.pos.x,player.pos.y+1.4,player.pos.z,dx,dy,dz,false);return snowballs.length;},
-  bwGetBots:()=>BW.bots.map(b=>({id:b.id,name:b.name,team:b.team,level:b.level,hp:b.hp,maxHp:b.maxHp,eliminated:b.eliminated,respawnT:b.respawnT,aiState:b.aiState||'idle',archetype:b.personality?b.personality.archetype:'balanced',yaw:+b.yaw.toFixed(2),pitch:+(b.pitch||0).toFixed(2),jumpBridging:!!b.jumpBridging,vx:+(b.vx||0).toFixed(2),vz:+(b.vz||0).toFixed(2),pos:[+b.x.toFixed(2),+b.y.toFixed(2),+b.z.toFixed(2)],onGround:b.onGround,comboCount:b.comboCount||0,maxCombo:b.maxCombo||0,wTapT:+(b.wTapT||0).toFixed(2),strafeDir:b.strafeDir||1,atkCd:+(b.atkCd||0).toFixed(2),bedDigT:+(b.bedDigT||0).toFixed(2),wallDigT:+(b.wallDigT||0).toFixed(2)})),
+  bwGetBots:()=>BW.bots.map(b=>({id:b.id,name:b.name,team:b.team,level:b.level,hp:b.hp,maxHp:b.maxHp,eliminated:b.eliminated,respawnT:b.respawnT,aiState:b.aiState||'idle',archetype:b.personality?b.personality.archetype:'balanced',yaw:+b.yaw.toFixed(2),pitch:+(b.pitch||0).toFixed(2),jumpBridging:!!b.jumpBridging,vx:+(b.vx||0).toFixed(2),vz:+(b.vz||0).toFixed(2),pos:[+b.x.toFixed(2),+b.y.toFixed(2),+b.z.toFixed(2)],onGround:b.onGround,comboCount:b.comboCount||0,maxCombo:b.maxCombo||0,wTapT:+(b.wTapT||0).toFixed(2),strafeDir:b.strafeDir||1,atkCd:+(b.atkCd||0).toFixed(2),bedDigT:+(b.bedDigT||0).toFixed(2),wallDigT:+(b.wallDigT||0).toFixed(2),blocks:b.blocks||0,arrows:b.arrows||0,snowballs:b.snowballs||0,fireballs:b.fireballs||0,hasBow:!!b.hasBow,res:{...(b.res||{iron:0,gold:0,diamond:0,emerald:0})},weaponTier:b.weaponTier||0,armorTier:b.armorTier||0,shopBoughtCount:b.shopBoughtCount||0,boughtItems:(b.boughtItems||[]).slice()})),
   bwDamageBot:(idx=0,dmg=8)=>{const b=BW.bots[idx];return b?_bwHitBot(b,dmg,1,0,true,null):false;},
   bwSetAfk:(v)=>_bwSetAfk(v),
   bwSetSpec:(v)=>_bwSetSpec(v),
@@ -20104,17 +20376,31 @@ testPlayerJumpBridgeDemo:()=>{
   player.sneaking=false;
   player.sprinting=true;
   player.yaw=Math.PI;
-  player.pitch=-0.62;
-  player.pos.set(0.5,BW_Y+1.001,edgeZ+0.78);
-  player.vel.set(0,0,5.6);
+  // Aim ~3 blocks ahead off the edge like Bedrock Edition
+  player.pitch=-0.46;
+  player.pos.set(0.5,BW_Y+1.001,edgeZ-0.35);
+  player.vel.set(0,0,0);
   player.onGround=true;
+  player._jbPlaneY=null;
   const origRight=mouse.right,origW=keys['KeyW'],origShift=keys['ShiftLeft'],origSpace=keys['Space'];
   const startPlaced=BW.placed.size;
   const placedCells=[];
   try{
+    // 1) Stationary edge preview check (aiming ~3 blocks ahead into air off ledge)
+    mouse.right=false;keys['KeyW']=false;keys['ShiftLeft']=false;keys['Space']=false;
+    updatePlayer(0.016);
+    const previewRay=getPlayerLookRay();
+    const previewTgt=raycastVoxel(previewRay.origin,previewRay.dir,5.0);
+    handleInteractions(0.016,previewTgt,null,previewRay);
+    const edgePreviewVisible=!!highlightBox.visible;
+    const edgePreviewPos=[+highlightBox.position.x.toFixed(2),+highlightBox.position.y.toFixed(2),+highlightBox.position.z.toFixed(2)];
+
+    // 2) Move to edge, hold right click + sprint + jump (no sneaking) to Bedrock jump-bridge flat!
+    player.pos.set(0.5,BW_Y+1.001,edgeZ+0.78);
+    player.vel.set(0,0,5.6);
     keys['KeyW']=true;keys['ShiftLeft']=true;mouse.right=true;
-    for(let f=0;f<20;f++){
-      keys['Space']=(f===0||f===1||f===10||f===11);
+    for(let f=0;f<22;f++){
+      keys['Space']=(f===0||f===1||f===10||f===11||f===19);
       lastPlaceTime=0;
       const dt=0.05;
       sharedUniforms.uTime.value+=dt;
@@ -20124,20 +20410,103 @@ testPlayerJumpBridgeDemo:()=>{
       const before=BW.placed.size;
       handleInteractions(dt,tgt,null,ray);
       if(BW.placed.size>before){
-        for(let z=edgeZ+1;z<=edgeZ+12;z++){
+        for(let z=edgeZ+1;z<=edgeZ+14;z++){
           if(world.getBlock(0,BW_Y,z)===B.RED_WOOL&&!placedCells.some(p=>p[2]===z))placedCells.push([0,BW_Y,z]);
         }
       }
     }
+    const allFlat=placedCells.length>0&&placedCells.every(c=>c[1]===BW_Y);
     return{
       edgeZ,startPlaced,endPlaced:BW.placed.size,
-      placedCount:placedCells.length,
+      edgePreviewVisible,edgePreviewPos,
+      placedCount:placedCells.length,allFlat,
       endPos:[+player.pos.x.toFixed(2),+player.pos.y.toFixed(2),+player.pos.z.toFixed(2)],
       blocks:placedCells
     };
   }finally{
     mouse.right=origRight;keys['KeyW']=origW;keys['ShiftLeft']=origShift;keys['Space']=origSpace;
+    player._jbPlaneY=null;
   }
+},
+testBotEconomyAndDepletionDemo:()=>{
+  // 1) BedWars drop pickup, shop purchase, team upgrade, finite block/arrow depletion, death drops
+  const bwMeta={id:'w_bw_eco',name:'BW経済テスト',seed:'BW-ARENA',mode:'survival',diff:'normal',wtype:'bedwars',bonus:false,day:1,lastPlayed:Date.now()};
+  launchWorld(bwMeta,true);
+  BW.botCount=2;BW.botLevel='normal';
+  _bwStartMatch(true);
+  const b=BW.bots[0];
+  const tc=BW_TEAMS_CFG[b.team]||BW_TEAMS_CFG.blue;
+  // Move bot onto shop/forge platform and drop real currency items
+  b.x=tc.shop[0]+0.5;b.y=tc.shop[1];b.z=tc.shop[2]+0.5;b.onGround=true;
+  b.res={iron:0,gold:0,diamond:0,emerald:0};b.blocks=0;b.arrows=0;b.fireballs=0;
+  for(let i=drops.length-1;i>=0;i--){scene.remove(drops[i].mesh);drops.splice(i,1);}
+  spawnDrop(b.x,b.y+0.3,b.z,B.IRON_INGOT,24,{vx:0,vy:0,vz:0,noPickup:0});
+  spawnDrop(b.x,b.y+0.3,b.z,B.GOLD_INGOT,16,{vx:0,vy:0,vz:0,noPickup:0});
+  spawnDrop(b.x,b.y+0.3,b.z,B.DIAMOND,6,{vx:0,vy:0,vz:0,noPickup:0});
+  for(const d of drops)d.age=1.0;
+  const pickedCount=_botTryPickupDrops(b,'bedwars');
+  const resAfterPickup={...b.res};
+  const dropsRemainingAfterPickup=drops.length;
+  // Run item shop purchase, then walk to upgrade stand and buy team upgrade
+  b.x=tc.shop[0]+0.5;b.z=tc.shop[2]+0.5;
+  const boughtShop=_bwExecuteBotShop(b,tc);
+  b.x=tc.upg[0]+0.5;b.z=tc.upg[2]+0.5;
+  const boughtUpg=_bwExecuteBotShop(b,tc);
+  const bought=boughtShop||boughtUpg;
+  const afterShop={blocks:b.blocks,weaponTier:b.weaponTier,armorTier:b.armorTier,hasBow:!!b.hasBow,arrows:b.arrows,shopBoughtCount:b.shopBoughtCount,boughtItems:[...(b.boughtItems||[])],resAfter:{...b.res},protLv:BW.teams[b.team].protection|0};
+
+  // Depletion test: clear remaining shop money, give 1 block & 1 arrow, place at edge and fire bow
+  b.res={iron:0,gold:0,diamond:0,emerald:0};
+  b.blocks=1;b.arrows=1;b.hasBow=true;b.bowCd=0;b.bridgeCd=0;b.jumpBridgeCd=0;b.jumpBridging=false;b.hurtT=0;b.vx=0;b.vy=0;b.vz=0;b.onGround=true;b.aiState='engage';b.stateT=0;
+  for(let x=-2;x<=2;x++)for(let z=-2;z<=3;z++){world.setBlock(x,BW_Y,z,z<=0?B.STONE_BRICKS:B.AIR,0,true,true);for(let dy=-3;dy<=4;dy++){if(dy!==0)world.setBlock(x,BW_Y+dy,z,z<=0&&dy<0?B.STONE_BRICKS:B.AIR,0,true,true);}}
+  flushDirtyChunks(8);
+  // Put bot near ledge facing +Z over air
+  b.x=0.5;b.y=BW_Y+1.0;b.z=0.72;b.yaw=Math.PI;
+  const projBefore=projectiles.length;
+  player.pos.set(0.5,BW_Y+1.0,15.5);
+  _bwTickBots(0.05,sharedUniforms.uTime.value);
+  const blocksAfterOneStep=b.blocks;
+  const arrowsAfterFirstShot=b.arrows;
+  const projAfterFirst=projectiles.length;
+  // Step again with 0 arrows & 0 blocks -> should not shoot more arrows or place blocks
+  b.bowCd=0;b.bridgeCd=0;b.jumpBridging=false;
+  const woolBeforeEmpty=world.getBlock(0,BW_Y,2);
+  _bwTickBots(0.05,sharedUniforms.uTime.value);
+  const projAfterEmpty=projectiles.length;
+  const blocksAfterEmpty=b.blocks;
+  const woolPlacedWhenEmpty=world.getBlock(0,BW_Y,2)!==woolBeforeEmpty;
+
+  // Death drop test on BW bot
+  b.res={iron:5,gold:3,diamond:1,emerald:0};b.blocks=12;b.arrows=4;b.y=BW_Y+1.0;
+  const dBeforeKill=drops.length;
+  _bwKillBot(b,null,'テスト撃破');
+  const bwDeathDropsAdded=drops.length-dBeforeKill;
+
+  // 2) SkyWars bot ammo/block depletion & death drops
+  const swMeta={id:'w_sw_eco',name:'SW経済テスト',seed:'SW-ARENA',mode:'survival',diff:'normal',wtype:'skywars',bonus:false,day:1,lastPlayed:Date.now()};
+  launchWorld(swMeta,true);
+  SW.botCount=1;SW.botLevel='extra';
+  _swStartMatch(true);
+  const sb=SW.bots[0];
+  sb.arrows=1;sb.hasBow=true;sb.bowCd=0;sb.blocks=1;sb.snowballs=1;sb.snowCd=0;
+  sb.x=0.5;sb.y=SW_Y+1.0;sb.z=0.5;sb.onGround=true;sb.lootedChests.add('skip1');sb.lootedChests.add('skip2');
+  player.pos.set(0.5,SW_Y+1.0,16.5);
+  const swProjBefore=projectiles.length;
+  _swTickBots(0.05,sharedUniforms.uTime.value);
+  const swArrowsAfter=sb.arrows;
+  const swProjAfterFirst=projectiles.length;
+  sb.bowCd=0;
+  _swTickBots(0.05,sharedUniforms.uTime.value);
+  const swProjAfterEmpty=projectiles.length;
+  const swDropsBefore=drops.length;
+  _swEliminateBot(sb,'テスト撃破');
+  const swDeathDropsAdded=drops.length-swDropsBefore;
+
+  return{
+    pickedCount,resAfterPickup,dropsRemainingAfterPickup,bought,afterShop,
+    blocksAfterOneStep,blocksAfterEmpty,woolPlacedWhenEmpty,arrowsAfterFirstShot,projAddedFirst:projAfterFirst-projBefore,projAddedEmpty:projAfterEmpty-projAfterFirst,
+    bwDeathDropsAdded,swArrowsAfter,swProjAddedFirst:swProjAfterFirst-swProjBefore,swProjAddedEmpty:swProjAfterEmpty-swProjAfterFirst,swDeathDropsAdded
+  };
 },
 testMpUniqueCodeAndBwElim:()=>{
   const origRooms=MP._createdRooms?new Set(MP._createdRooms):new Set();
